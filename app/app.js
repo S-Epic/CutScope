@@ -1,4 +1,6 @@
 import {DependencyGraph} from './graph.js';
+import {renderMatrix} from './matrix.js';
+import {createReader} from './reader.js';
 
 const by = id => document.getElementById(id);
 const all = sel => [...document.querySelectorAll(sel)];
@@ -68,11 +70,24 @@ const HISTORY='cutscope:history:1';
 const PAGE_SIZE=35;
 let data, current, activeA, edges, selected, balanced, custom, groupMode;
 let tab='edges', filter='cross', page=0, sourceKind='github', operation, timer;
-const graph=new DependencyGraph(by('canvas'),openFile);
+const graph=new DependencyGraph(by('canvas'),openFile,edge=>showEvidence(edge,edge.lines[0],edges));
+const back=[],forward=[];
 for(const item of all('[data-icon]'))item.append(icon(item.dataset.icon));
 const toast = message => {
   by('toast').textContent=message; by('toast').hidden=false;
   clearTimeout(timer);timer=setTimeout(()=>by('toast').hidden=true,3100);
+};
+const reader=createReader({getEdges:()=>edges,by,icon,button,elem,basename,trimPath,github,toast});
+function theme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const b=by('theme'),label=dark?'切换浅色模式':'切换深色模式';
+  b.title=label;b.setAttribute('aria-label',label);
+  b.replaceChildren(icon(dark?'Sun':'Moon'));
+}
+try{theme(localStorage.getItem('cutscope:theme')==='dark')}catch{theme(false)}
+by('theme').onclick=()=>{
+  theme(document.documentElement.dataset.theme!=='dark');
+  try{localStorage.setItem('cutscope:theme',document.documentElement.dataset.theme)}catch{}
 };
 function aux(title,...content) {
   by('auxTitle').textContent=title;
@@ -120,8 +135,9 @@ function renderHeader() {
   by('export').disabled=false;
   const ctx=by('context');
   ctx.hidden=true;
-  if(!data.result.demand||data.component_count>1||data.warnings.length){
+  if(!reader.available||!data.result.demand||data.component_count>1||data.warnings.length){
     const info=[];
+    if(!reader.available)info.push('正在查看历史记录。为保护源码隐私，重新分析后才能查看完整代码。');
     if(!data.result.demand)info.push('当前范围只有一个文件，无法形成两个非空组。');
     if(data.component_count>1)info.push('范围内共有 '+data.component_count+' 个连通分量。'+
       (data.largest?'当前只分析最大分量中的 '+data.files.length+' 个文件。':'完整分量之间没有导入边，因此推荐得分为 0。'));
@@ -159,7 +175,24 @@ function renderStats() {
     stats.append(item);
   }
 }
-function choose(groups,mode) {
+function remember(stack){
+  stack.push({groups:current.groups,mode:groupMode});
+  if(stack.length>40)stack.shift();
+}
+function step(from,to){
+  if(!from.length)return;
+  remember(to);
+  const state=from.pop();
+  choose(state.groups,state.mode,false);
+}
+function choose(groups,mode,record=true) {
+  previewMove(null);
+  if(record){remember(back);forward.length=0}
+  by('backStep').disabled=!back.length;
+  by('nextStep').disabled=!forward.length;
+  by('legendA').textContent='A 组 · '+groups[0].length;
+  by('legendB').textContent='B 组 · '+groups[1].length;
+  by('splitBar').firstElementChild.style.width=(groups[0].length/data.files.length*100)+'%';
   activeA=new Set(groups[0]);
   current=evaluate(groups);
   groupMode=mode;
@@ -177,14 +210,18 @@ function choose(groups,mode) {
   graph.setData(data.files,edges,activeA,by('crossOnly').checked,null);
   renderTab();
 }
-function applyReport(report) {
+function applyReport(report,inspection) {
+  reader.setReport(report,inspection);
+  back.length=forward.length=0;
+  by('externalFilter').hidden=!reader.available;
+  by('nExternal').textContent=reader.external.length;
   clearTimeout(timer);by('toast').hidden=true;
   data=report;tab='edges';filter='cross';custom=null;
   balanced=data.balanced?evaluate(data.balanced):null;
   by('report').hidden=false;by('loader').hidden=true;by('loadError').hidden=true;
   by('fileFilter').value='';by('edgeFilter').value='';by('crossOnly').checked=false;
   renderHeader();
-  choose(data.result.groups,'recommended');
+  choose(data.result.groups,'recommended',false);
   window.scrollTo({top:0,behavior:'instant'});
 }
 function move(name) {
@@ -198,6 +235,17 @@ function move(name) {
   choose(groups,identical?'recommended':'custom');
   by('groups').scrollTop=scroll;
   toast(basename(name)+' 已移至 '+(inA?'B':'A')+' 组 · 稀疏度 '+score(current));
+}
+function previewMove(name){
+  const el=by('movePreview');
+  el.hidden=!name;
+  if(!name)return;
+  const fromA=activeA.has(name),nA=activeA.size+(fromA?-1:1);
+  const demand=nA*(data.files.length-nA);
+  const diff=edges.reduce((acc,e)=>acc+((e.source===name||e.target===name)?(e.cross?-1:1):0),0);
+  const nextScore=score({cross_weight:current.cross_weight+diff,demand});
+  el.replaceChildren(icon('ArrowRightLeft'),basename(name)+' 移至 '+(fromA?'B':'A')+
+    ' 组　跨组边权 '+(diff>0?'+':'')+diff+'　稀疏度 '+score(current)+' → '+nextScore);
 }
 function renderGroups() {
   by('fileView').hidden=true;by('groupView').hidden=false;
@@ -223,9 +271,18 @@ function renderGroups() {
       swap.disabled=names.length===1;
       swap.title=swap.disabled?'每组至少保留一个文件':'移至 '+other+' 组';
       swap.setAttribute('aria-label',file+' '+swap.title);
+      if(!swap.disabled){
+        swap.onpointerenter=swap.onfocus=()=>previewMove(file);
+        swap.onpointerleave=swap.onblur=()=>previewMove(null);
+      }
       item.addEventListener('pointerenter',()=>graph.highlight(file));
       item.addEventListener('pointerleave',()=>graph.highlight(selected));
-      item.append(open,swap);list.append(item);
+      if(reader.available){
+        const inspect=iconButton('CodeXml','查看 '+trimPath(file)+' 源码',()=>reader.openSource(file));
+        inspect.classList.add('file-code');
+        item.append(open,inspect);
+      }else item.append(open);
+      item.append(swap);list.append(item);
     }
     if(!matching.length)list.append(elem('p',query?'没有匹配的文件':'没有文件','empty'));
     root.append(section);
@@ -247,9 +304,12 @@ function openFile(name) {
   const swap=button('移至 '+other+' 组','btn secondary',()=>move(name),'ArrowRightLeft');
   swap.disabled=current.groups[group].length<=1;
   if(swap.disabled)swap.title='每组至少保留一个文件';
-  actions.append(swap);
-  if(data.sha)actions.append(link('查看源文件 ↗',github(name),'text-btn'));
+  const source=button('查看源码','btn secondary',()=>reader.openSource(name),'CodeXml');
+  source.disabled=!reader.available;
+  source.title=reader.available?'打开完整文件':'分析历史不含源码，请重新分析';
+  actions.append(source,swap);
   body.append(actions);
+  if(data.sha)body.append(link('在 GitHub 查看 ↗',github(name),'text-btn'));
   for(const outgoing of [true,false]){
     const related=edges.filter(e=>(outgoing?e.source:e.target)===name);
     body.append(elem('h4',(outgoing?'导入的文件':'被以下文件导入')+' · '+related.length));
@@ -266,7 +326,8 @@ function openFile(name) {
   root.replaceChildren(head,body);
   if(innerWidth<=920 && !by('inspector').matches(':hover'))by('inspector').scrollIntoView({block:'nearest'});
 }
-function showEvidence(edge) {
+function showEvidence(edge,line,scope) {
+  if(reader.inspect(edge,line,scope))return;
   const body=elem('div');
   body.append(elem('p',edge.source+' → '+edge.target,'path'));
   if(!data.excerpts)body.append(elem('p','历史记录只保留路径和行号。重新分析该项目可查看导入语句。','sub'));
@@ -276,37 +337,65 @@ function showEvidence(edge) {
     body.append(elem('pre',text,'snippet'));
     if(data.sha)body.append(link('在 GitHub 查看 L'+n+' ↗',github(edge.source)+'#L'+n));
   }
+  if(!reader.available){
+    const preset=localDemos.get(data.repo);
+    const reopen=button(preset?'重新分析演示项目':'重新载入源码','btn primary',()=>{
+      by('aux').close();
+      if(preset)requestReport('demo',data.repo);
+      else openCreate(data.kind==='github'&&data.largest);
+    },'RotateCcw');
+    body.append(reopen);
+  }
   aux('导入位置',body);
 }
 function renderEdges() {
   const query=by('edgeFilter').value.trim().toLowerCase();
-  const matches=edges.filter(e=>(filter==='all'||e.cross)&&
-    (!query||e.source.toLowerCase().includes(query)||e.target.toLowerCase().includes(query)));
+  const outside=filter==='external';
+  by('outsideNote').hidden=!outside;
+  by('targetTitle').textContent=outside?'外部或未解析模块':'被导入文件';
+  const matches=(outside?reader.external:edges).filter(e=>(outside||filter==='all'||e.cross)&&
+    (!query||e.source.toLowerCase().includes(query)||e.target.toLowerCase().includes(query)||
+      reader.entries(e).some(i=>[i.name,i.alias,i.module].some(name=>name.toLowerCase().includes(query))||
+        i.uses.some(u=>u.expr.toLowerCase().includes(query)||u.owner?.toLowerCase().includes(query)))));
   for(const b of all('[data-filter]'))b.classList.toggle('active',b.dataset.filter===filter);
   const rows=by('edgeRows'); rows.replaceChildren();
   for(const edge of matches.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
     const tr=rows.insertRow();
-    for(const path of [edge.source,edge.target]) {
-      if(path===edge.target){
+    const inspect=(line=edge.lines[0])=>showEvidence(edge,line,matches);
+    tr.classList.add('edge-row');
+    tr.onclick=e=>{if(!e.target.closest('button,a')&&!window.getSelection()?.toString())inspect()};
+    if(!outside){
+      tr.onpointerenter=()=>graph.highlightEdge(edge);
+      tr.onpointerleave=()=>graph.highlight(selected);
+    }
+    for(const [i,path] of [edge.source,edge.target].entries()) {
+      if(i===1){
         const arrow=tr.insertCell();arrow.className='arrow-col';arrow.append(icon('ArrowRight'));
       }
       const cell=tr.insertCell();cell.className='path';
+      if(outside&&i){cell.textContent=path;continue}
       const b=button(trimPath(path),'',()=>{openFile(path);by('inspector').scrollIntoView({block:'nearest'})});
-      b.prepend(elem('b','','circle '+(activeA.has(path)?'a':'b')));b.title=path;
-      cell.append(b);
+      b.prepend(elem('b','','circle '+(activeA.has(path)?'a':'b')));b.title=path;cell.append(b);
     }
-    tr.insertCell().append(elem('span',edge.cross?'跨组':'组内','tag '+(edge.cross?'amber':'snapshot')));
-    const lineCell=tr.insertCell();
-    for(const n of edge.lines.slice(0,4)){
-      const line=data.sha?link('L'+n,github(edge.source)+'#L'+n,'source'):button('L'+n,'source',()=>showEvidence(edge));
+    tr.insertCell().append(elem('span',outside?'外部':edge.cross?'跨组':'组内','tag '+(outside?'violet':edge.cross?'amber':'snapshot')));
+    const uses=reader.entries(edge).flatMap(i=>i.uses);
+    const symbols=[...new Set(uses.map(u=>u.expr+(u.kind==='call'?'()':'')))];
+    const usage=tr.insertCell();usage.className='usages';
+    if(symbols.length){
+      const jump=button(symbols[0]+(symbols.length>1?'  +'+(symbols.length-1):''),'ref-link',()=>inspect(uses[0].line));
+      jump.title=symbols.join(' · ');usage.append(jump);
+    }else usage.textContent=reader.available?'未识别直接引用':'—';
+    const lineCell=tr.insertCell();lineCell.className='edge-action';
+    for(const n of edge.lines.slice(0,3)){
+      const line=button('L'+n,'source',()=>inspect(n));
       line.title=data.excerpts?.[edge.source]?.[n]||edge.source+' · L'+n;lineCell.append(line);
     }
-    const inspect=iconButton('CodeXml','查看导入语句',()=>showEvidence(edge));
-    if(edge.lines.length>4)lineCell.append(' +'+(edge.lines.length-4));
-    lineCell.append(inspect);
+    if(edge.lines.length>3)lineCell.append(' +'+(edge.lines.length-3));
+    const open=button(reader.available?'查看源码':'查看行号','source-open',()=>inspect(),'CodeXml');
+    open.title='查看导入语句';open.setAttribute('aria-label','查看导入语句');lineCell.append(open);
   }
   by('noEdges').hidden=matches.length!==0;
-  by('noEdges').textContent=query?'没有找到匹配的依赖。':filter==='cross'?'当前两组之间没有识别到跨组导入。':'当前范围内没有识别到文件之间的导入。';
+  by('noEdges').textContent=query?'没有找到匹配的依赖。':outside?'未发现外部导入。':filter==='cross'?'当前两组之间没有识别到跨组导入。':'当前范围内没有识别到文件之间的导入。';
   const pager=by('pagination');pager.hidden=matches.length<=PAGE_SIZE;
   const prev=iconButton('ChevronLeft','上一页',()=>{page--;renderEdges()});
   const next=iconButton('ChevronRight','下一页',()=>{page++;renderEdges()});
@@ -382,6 +471,9 @@ function renderMethod(){
     for(const warning of data.warnings)root.append(elem('p',warning,'sub'));
   }
 }
+function matrix(){
+  renderMatrix(by('matrix'),current.groups,edges,trimPath,openFile,showEvidence);
+}
 function renderTab(){
   for(const item of all('[data-tab]')){
     const active=item.dataset.tab===tab;
@@ -390,7 +482,7 @@ function renderTab(){
   }
   by('warningCount').hidden=!data.warnings.length;
   by('warningCount').textContent=data.warnings.length;
-  ({edges:renderEdges,compare:renderComparison,proof:renderProof,method:renderMethod})[tab]();
+  ({edges:renderEdges,matrix,compare:renderComparison,proof:renderProof,method:renderMethod})[tab]();
 }
 function showTab(name,scroll=false) {
   tab=name;renderTab();
@@ -481,9 +573,12 @@ function openExport() {
 function help(){
   const body=elem('div',undefined,'manual');
   describe('演示项目','默认打开 pyjson5，也可以选择 PyYAML 或 smart_open。若未找到 pyjson5 本地源码，会自动载入该项目的离线快照。手动导入时请选仓库根目录，确认项目内目录和连通分量设置后再分析。',body);
+  describe('依赖矩阵','按当前分组排列文件。行代表导入方，列代表被导入方。悬停查看两个文件的路径，点有色单元格进入源码。',body);
+  describe('源码审查','点击依赖连线、源码行号或“查看源码”。侧栏中可切换导入方和被导入文件，选择调用、引用或目标定义跳转。外部导入只显示当前项目中的引用。动态导入、通配符及运行时绑定可能无法追踪。',body);
+  describe('快捷操作','Ctrl / ⌘ + K 查找文件或符号，Ctrl / ⌘ + Z 撤销分组，Shift + Ctrl / ⌘ + Z 重做。源码中按 Ctrl / ⌘ + F 查找，Esc 关闭。',body);
   describe('开始分析','输入公开 GitHub 仓库首页，可指定项目内目录和 40 位提交号。也可以选择本地目录，Python 源码仅发往本机分析进程。',body);
   describe('查看与调整边界','图中箭头指向被导入文件，橙色虚线表示跨组导入。点节点查看上下游关系，再用“移至另一组”调整。分组栏也能直接移动文件。每组至少保留一个文件。',body);
-  describe('核对结果','在“方案对比”中切换推荐方案与均衡对照。小图可验证每条边的路径负载。点击行号打开 GitHub，代码图标可查看本次解析的导入语句。',body);
+  describe('核对结果','在“方案对比”中切换推荐方案与均衡对照。小图可验证每条边的路径负载。点行号可定位源码。带提交号的报告还可从源码面板打开 GitHub 原文。',body);
   describe('分析范围','最多 2,000 个 Python 文件，单文件 2 MiB、源码总计 8 MiB。GitHub 项目压缩包上限 16 MiB，解压后上限 64 MiB。超过 28 个节点时依赖图聚焦局部，统计与明细仍使用完整分析范围。',body);
   body.append(link('阅读均匀最稀疏割的数学原理 ↗','/guide'));
   aux('使用说明',body);
@@ -536,7 +631,7 @@ function openCreate(restrict=false,kind=data?.kind==='local'?'local':'github'){
   const isExample=!data||data.kind==='example';
   by('url').value=data?.sha?'https://github.com/'+data.repo:'';
   by('scope').value=data?.scope||'';
-  by('revision').value=restrict?data.sha:'';
+  by('revision').value=(restrict||(!reader.available&&data?.sha))?data.sha:'';
   by('largest').checked=restrict;
   by('folder').value='';
   by('folderNote').textContent=folderHint;
@@ -590,10 +685,11 @@ async function requestReport(mode,name){
       options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(request);
     }
     const res=await fetch(url,options);
-    const result=await res.json();
+    // Source text and symbol metadata never enter history, CSV or JSON exports.
+    const {inspection,...result}=await res.json();
     if(controller.signal.aborted)return;
     if(!res.ok)throw Error(result.error||'分析失败，请检查输入。');
-    applyReport(result);
+    applyReport(result,inspection);
     if(mode!=='example')saveHistory(result);
     if(by('createDialog').open)by('createDialog').close();
   }catch(error){
@@ -619,6 +715,8 @@ by('zoom').onclick=()=>graph.rescale(1);
 by('fit').onclick=()=>graph.reset();
 by('fileFilter').oninput=renderGroups;
 by('edgeFilter').oninput=()=>{page=0;renderEdges()};
+by('backStep').onclick=()=>step(back,forward);
+by('nextStep').onclick=()=>step(forward,back);
 by('undo').onclick=()=>choose(data.result.groups,'recommended');
 by('help').onclick=help;
 by('history').onclick=openHistory;
@@ -642,6 +740,13 @@ for(const b of all('[data-kind]'))b.onclick=()=>{
 for(const b of all('[data-tab]'))b.onclick=()=>showTab(b.dataset.tab);
 for(const b of all('[data-filter]'))b.onclick=()=>{page=0;filter=b.dataset.filter;renderEdges()};
 document.addEventListener('keydown',e=>{
+  if(!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&!e.altKey){
+    const k=e.key.toLowerCase();
+    if(k==='k'&&!by('quick').disabled){e.preventDefault();by('quick').click();return}
+    if((k==='z'||k==='y')&&!e.target.closest('input,textarea,[contenteditable]')){
+      e.preventDefault();by(k==='y'||e.shiftKey?'nextStep':'backStep').click();return;
+    }
+  }
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')){
     if(by('diagram').classList.contains('expanded'))toggleExpand();
     else if(selected)openFile(null);

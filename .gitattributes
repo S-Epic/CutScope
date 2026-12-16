@@ -4,3 +4,5 @@
 *.png binary
 *.docx binary
 *.pptx binary
+# The minified editor contains literal whitespace inside template strings.
+app/vendor/editor.js linguist-generated=true -diff

@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <title>CutScope · 仓库模块划分分析器</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/workspace.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -18,7 +19,11 @@
       <button id="history"><i data-icon="History"></i>分析历史</button>
       <a href="/guide" target="_blank" rel="noopener"><i data-icon="BookOpen"></i>数学原理<i data-icon="ArrowUpRight"></i></a>
     </nav>
-    <button class="quiet help" id="help"><i data-icon="CircleHelp"></i><span>使用说明</span></button>
+    <div class="nav-tools">
+      <button id="quick" title="查找文件或符号 (Ctrl + K)" aria-label="查找文件或符号" disabled><i data-icon="Search"></i><span>查找文件或符号</span><kbd>Ctrl K</kbd></button>
+      <button class="quiet" id="theme" title="切换深色模式" aria-label="切换深色模式"></button>
+      <button class="quiet help" id="help" title="使用说明" aria-label="使用说明"><i data-icon="CircleHelp"></i></button>
+    </div>
   </div>
 </header>
 <main class="wrap" id="workspace">
@@ -47,12 +52,17 @@
         <div class="panel-head">
           <h2>文件依赖图 <span id="schemeName" class="solution-name"></span></h2>
           <div class="graph-actions">
+            <div class="undo-stack">
+              <button class="icon-btn" id="backStep" title="撤销分组 (Ctrl + Z)" aria-label="撤销上一步" disabled><i data-icon="Undo"></i></button>
+              <button class="icon-btn" id="nextStep" title="重做分组 (Ctrl + Shift + Z)" aria-label="重做分组" disabled><i data-icon="Redo"></i></button>
+            </div>
             <label class="switch"><input type="checkbox" id="crossOnly"><span></span>仅跨组</label>
             <button class="icon-btn" id="expand" title="放大依赖图" aria-label="放大依赖图"><i data-icon="Maximize2"></i></button>
           </div>
         </div>
         <div id="scene">
-          <div id="legend"><span><b class="circle a"></b>A 组</span><span><b class="circle b"></b>B 组</span><span><b class="dashed"></b>跨组依赖</span></div>
+          <div id="movePreview" hidden role="status"></div>
+          <div id="legend"><span><b class="circle a"></b><span id="legendA">A 组</span></span><span><b class="circle b"></b><span id="legendB">B 组</span></span><span><b class="dashed"></b>跨组依赖</span></div>
           <div id="canvas" tabindex="0" role="group" aria-label="文件依赖图。点击文件查看依赖，拖动可调整布局。"></div>
           <p id="graphMessage" hidden></p>
           <div class="zoom-tools">
@@ -61,7 +71,7 @@
             <button id="plus" aria-label="放大" title="放大"><i data-icon="Plus"></i></button>
             <button id="fit" aria-label="恢复布局" title="恢复布局"><i data-icon="Scan"></i></button>
           </div>
-          <div class="graph-help"><i data-icon="MousePointer2"></i>点击节点查看依赖，拖动调整位置</div>
+          <div class="graph-help"><i data-icon="MousePointer2"></i>点连线读源码，拖动节点调整位置</div>
         </div>
       </section>
       <aside id="inspector" class="panel inspector">
@@ -71,6 +81,7 @@
             <button id="undo" class="text-btn" hidden><i data-icon="RotateCcw"></i>恢复推荐</button>
             <span id="solved" class="tag exact"></span>
           </div>
+          <div id="splitBar" aria-hidden="true"><span></span></div>
           <div class="group-controls">
             <div class="search"><i data-icon="Search"></i><input type="search" id="fileFilter" placeholder="搜索文件…" autocomplete="off" aria-label="搜索文件"></div>
           </div>
@@ -82,6 +93,7 @@
     <section class="panel evidence">
       <div class="tabs" id="tabs" aria-label="分析内容">
         <button class="active" data-tab="edges">依赖明细</button>
+        <button data-tab="matrix">依赖矩阵</button>
         <button data-tab="compare">方案对比</button>
         <button data-tab="proof">最优性验证</button>
         <button data-tab="method">分析方法<span id="warningCount" hidden></span></button>
@@ -91,16 +103,19 @@
           <div class="segmented" id="filters">
             <button data-filter="cross" class="active">跨组依赖 <span id="nCross"></span></button>
             <button data-filter="all">全部依赖 <span id="nAll"></span></button>
+            <button data-filter="external" id="externalFilter">外部导入 <span id="nExternal"></span></button>
           </div>
-          <div class="search"><i data-icon="Search"></i><input type="search" id="edgeFilter" placeholder="搜索依赖路径…" aria-label="搜索依赖路径"></div>
+          <div class="search"><i data-icon="Search"></i><input type="search" id="edgeFilter" placeholder="搜索路径、函数或别名" aria-label="搜索依赖路径或符号"></div>
         </div>
+        <p id="outsideNote" class="sub" hidden>列出标准库、第三方包、分析范围之外的模块及未解析的导入。它们不参与划分，点击“查看源码”可定位当前文件中的引用。</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>导入文件</th><th class="arrow-col"></th><th>被导入文件</th><th>依赖类型</th><th>源码行</th></tr></thead>
+          <thead><tr><th>导入文件</th><th class="arrow-col"></th><th id="targetTitle">被导入文件</th><th>依赖类型</th><th>相关引用</th><th>源码位置</th></tr></thead>
           <tbody id="edgeRows"></tbody>
         </table></div>
         <p class="empty" id="noEdges" hidden></p>
         <div id="pagination" hidden></div>
       </div>
+      <div id="matrix" class="tab-body" hidden></div>
       <div id="compare" class="tab-body" hidden></div>
       <div id="proof" class="tab-body" hidden></div>
       <div id="method" class="tab-body" hidden></div>
@@ -147,6 +162,42 @@
 <dialog id="aux">
   <header class="dialog-head"><h2 id="auxTitle"></h2><button data-dismiss class="icon-btn" aria-label="关闭"><i data-icon="X"></i></button></header>
   <div id="auxContent"></div>
+</dialog>
+<dialog id="reader" aria-labelledby="readerTitle">
+  <header class="reader-header">
+    <div class="reader-title"><i data-icon="CodeXml"></i><h2 id="readerTitle">源码审查</h2><span id="relationTag" class="tag"></span></div>
+    <div class="row">
+      <button class="icon-btn" id="prevEdge" aria-label="上一条依赖" title="上一条依赖"><i data-icon="ChevronLeft"></i></button>
+      <span id="edgeCount"></span>
+      <button class="icon-btn" id="nextEdge" aria-label="下一条依赖" title="下一条依赖"><i data-icon="ChevronRight"></i></button>
+      <button class="icon-btn" id="wideCode" aria-label="展开源码" title="展开源码"><i data-icon="Maximize2"></i></button>
+      <button class="icon-btn" data-dismiss aria-label="关闭源码" title="关闭 (Esc)"><i data-icon="X"></i></button>
+    </div>
+  </header>
+  <div id="codeFiles"></div>
+  <div id="readerBar">
+    <span id="codePath"></span>
+    <div class="row">
+      <a id="codeRemote" class="icon-btn" target="_blank" rel="noopener noreferrer" title="在 GitHub 打开当前行" aria-label="在 GitHub 打开当前行"><i data-icon="ArrowUpRight"></i></a>
+      <button id="goLine" class="icon-btn" title="跳转到行 (Ctrl + Alt + G)" aria-label="跳转到行"><i data-icon="Hash"></i></button>
+      <button id="wrapCode" class="icon-btn" title="自动换行" aria-label="自动换行" aria-pressed="false"><i data-icon="Wrap"></i></button>
+      <button id="findCode" class="icon-btn" title="文件内查找 (Ctrl + F)" aria-label="文件内查找"><i data-icon="Search"></i></button>
+      <button id="copyCode" class="icon-btn" title="复制完整源码" aria-label="复制完整源码"><i data-icon="Copy"></i></button>
+      <button id="toggleIndex" class="icon-btn" title="切换代码导航" aria-label="切换代码导航" aria-expanded="true"><i data-icon="Panel"></i></button>
+    </div>
+  </div>
+  <div class="reader-body">
+    <div id="editor"></div>
+    <nav id="landmarks" aria-label="代码导航"></nav>
+  </div>
+  <div class="reader-foot">
+    <span id="codeStatus" role="status"></span><span id="codePosition"></span>
+  </div>
+</dialog>
+<dialog id="finder" aria-label="查找文件或符号">
+  <div class="finder-input"><i data-icon="Search"></i><input id="findInput" type="search" aria-label="搜索文件、函数或类" placeholder="搜索文件、函数或类…" autocomplete="off"><button data-dismiss class="icon-btn" aria-label="关闭"><i data-icon="X"></i></button></div>
+  <div id="findMatches"></div>
+  <div class="finder-foot"><span>↑ ↓ 选择　 Enter 打开源码　 Esc 关闭</span><span id="matchCount"></span></div>
 </dialog>
 <div id="toast" hidden role="status"></div>
 </body></html>

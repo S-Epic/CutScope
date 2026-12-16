@@ -7,6 +7,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from references import index_tree
+
 
 _ModuleName = tuple[str, ...]
 
@@ -71,7 +73,7 @@ def _resolve_module(
 
 
 def analyze_files(
-    files: dict[str, str],
+    files: dict[str, str], *, inspection: dict | None = None,
 ) -> tuple[list[str], list[dict], list[str]]:
     """Return Python file paths, directed local import edges, and warnings.
 
@@ -116,6 +118,7 @@ def analyze_files(
             relative_index = src_index
             package = parts[1:-1]
 
+        resolved = {}
         for statement in ast.walk(tree):
             if isinstance(statement, ast.Import):
                 names = [tuple(alias.name.split(".")) for alias in statement.names]
@@ -140,7 +143,7 @@ def analyze_files(
                     warnings.add((path, statement.lineno, _ambiguous_import(base, ambiguous)))
                     continue
                 if fallback is not None and not fallback.is_package:
-                    names = [base]
+                    names = [base] * len(statement.names)
                 else:
                     names = [
                         base if alias.name == "*" else base + (alias.name,)
@@ -149,16 +152,25 @@ def analyze_files(
             else:
                 continue
 
-            for name in names:
+            for alias, name in zip(statement.names, names):
                 if isinstance(statement, ast.Import) and name[0] in sys.builtin_module_names:
                     continue
                 target, ambiguous = _resolve_module(name, indexes)
                 if ambiguous:
                     warnings.add((path, statement.lineno, _ambiguous_import(name, ambiguous)))
                     continue
+                is_module = isinstance(statement, ast.Import) or (target is not None and name != base)
                 target = target or fallback
+                if target is not None:
+                    resolved[alias] = (target.path, is_module)
                 if target is not None and target.path != path:
                     edges.setdefault((path, target.path), set()).add(statement.lineno)
+
+        if inspection is not None:
+            try:
+                inspection[path] = index_tree(tree, resolved)
+            except RecursionError:
+                warnings.add((path, 0, "语法嵌套过深，仅提供原文和导入位置。"))
 
     edge_records = [
         {"source": source, "target": target, "lines": sorted(lines)}

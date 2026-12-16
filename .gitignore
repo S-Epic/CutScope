@@ -19,3 +19,6 @@ Thumbs.db
 CutScope-*-analysis.json
 CutScope-*-groups.csv
 CutScope-*-dependencies.csv
+
+# Only the built, offline editor is served by the app
+node_modules/

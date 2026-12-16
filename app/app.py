@@ -33,6 +33,10 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/matrix.js": ("matrix.js", "text/javascript"),
+    "/reader.js": ("reader.js", "text/javascript"),
+    "/workspace.css": ("workspace.css", "text/css"),
+    "/vendor/editor.js": ("vendor/editor.js", "text/javascript"),
     "/graph.js": ("graph.js", "text/javascript"),
     "/icons.svg": ("icons.svg", "image/svg+xml"),
     "/guide": (GUIDE, "text/html"),
@@ -69,7 +73,8 @@ def make_report(nodes, edges, warnings, repo, sha, scope, largest, kind, excerpt
 
 
 def analyze_snapshot(files, repo, sha, scope="", largest=False, kind="github"):
-    nodes, edges, warnings = analyze_files(files)
+    index = {}
+    nodes, edges, warnings = analyze_files(files, inspection=index)
     lines_by_file = {}
     for edge in edges:
         lines_by_file.setdefault(edge["source"], set()).update(edge["lines"])
@@ -77,7 +82,19 @@ def analyze_snapshot(files, repo, sha, scope="", largest=False, kind="github"):
     for path, numbers in lines_by_file.items():
         lines = files[path].replace("\r\n", "\n").replace("\r", "\n").split("\n")
         excerpts[path] = {i: lines[i-1].strip()[:320] for i in sorted(numbers)}
-    return make_report(nodes, edges, warnings, repo, sha, scope, largest, kind, excerpts)
+    report = make_report(nodes, edges, warnings, repo, sha, scope, largest, kind, excerpts)
+    # Only the selected files enter this response. No file-reading API or server cache.
+    report["inspection"] = {
+        path: {"text": files[path], **index.get(path, {"imports": [], "symbols": []})}
+        for path in report["files"]
+    }
+    # A local module outside the selected scope still has uses in the caller.
+    # Treat it as external here, without returning its source or creating an edge.
+    for source in report["inspection"].values():
+        for binding in source["imports"]:
+            if binding["target"] not in report["inspection"]:
+                binding["target"] = None
+    return report
 
 
 def example_report():
@@ -95,7 +112,7 @@ def demo_report(name):
     # Keep the default demo usable if only the CutScope directory is copied.
     if name == DEFAULT_DEMO and not package.is_dir():
         snapshot = json.loads((ROOT / "example.json").read_text(encoding="utf-8"))
-        return make_report(**snapshot, warnings=[], largest=False, kind="example")
+        return analyze_snapshot(**snapshot, kind="example")
     if not package.is_dir() or package.resolve() != package:
         raise ValueError(f"找不到本地源码目录 演示仓库/{name}/{scope}。可切换到“本地文件夹”手动导入。")
     files = {}

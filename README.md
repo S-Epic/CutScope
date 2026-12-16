@@ -10,7 +10,7 @@ CutScope 把 Python 项目的导入关系画成依赖图，用均匀最稀疏割
 
 ## 1. 快速启动
 
-需要 **Python 3.10 或更高版本**和现代浏览器。后端仅使用 Python 标准库，前端使用原生 JavaScript。默认示例无需联网，无需安装依赖或配置 GitHub 令牌。
+需要 **Python 3.10 或更高版本**和现代浏览器。后端仅使用 Python 标准库，前端使用原生 JavaScript，并内置只读源码查看器。默认示例可以离线使用，无需安装 Node.js、Python 扩展包或配置 GitHub 令牌。
 
 ```sh
 git clone https://github.com/S-Epic/CutScope.git
@@ -26,11 +26,33 @@ python -B -u app/app.py --open
 
 ### 首次使用
 
-默认载入 pyjson5 的 8 个文件和 8 条有向依赖。点“方案对比”切换最小割、推荐方案和均衡方案。点“依赖明细”查看源码摘录，点“最优性验证”核对路径下界。要分析自己的仓库，点“新建分析”，选择本地文件夹或填写公开的 GitHub 仓库地址。
+默认载入 pyjson5 的 8 个文件和 8 条有向依赖。点“方案对比”切换最小割、推荐方案和均衡方案。点“依赖明细”核对导入和调用，点“最优性验证”查看路径下界。要分析自己的仓库，点“新建分析”，选择本地文件夹或填写公开的 GitHub 仓库地址。
+
+### 从一条依赖追到函数定义
+
+1. 在“依赖明细”中找到 `tool.py → lib.py`，点击 **L32**。右侧打开 `tool.py` 的完整源码，橙色标出 `from . import lib`。点图上的连线，或“依赖矩阵”里的有色单元格，也能打开这条依赖。
+2. 在“调用与引用”中点 `lib.loads()`。第 137、138 行的两处调用会以紫色标出。在“所在函数或类”中点 `main`，可以回到调用者的定义。
+3. 点击代码中高亮的 `lib.loads` 或 `lib.dumps`，跳到 `lib.py` 第 74 或 261 行的函数定义。点顶部“导入方”返回刚才的阅读位置。用右上角的箭头可以按当前筛选顺序切换依赖。
+
+![右侧源码审查窗口中的调用、所在函数及目标定义](docs/source-review.png)
+
+**查看外部导入。** 在“外部导入”中搜索 `sys.exit`，可以定位当前文件的导入和使用位置。标准库、第三方包、范围外的模块和未解析的导入不计入跨组边权。CutScope 不会额外下载外部软件包的源码。调用与引用来自静态分析，动态导入、星号导入和间接调用可能无法追踪。调用次数不改变依赖权重。
+
+**试调分组。** 将指针移到文件旁的移组箭头上，先看跨组边权的变化和调整后的稀疏度，再点箭头移动文件。“依赖矩阵”的每一行代表导入方，每一列代表被导入方，橙色表示跨组依赖。顶部的月亮或太阳按钮可切换深浅主题。
+
+| 快捷键 | 用途 |
+|---|---|
+| `Ctrl + K` | 在当前分析范围查找文件、函数和类 |
+| `Ctrl + F` | 在打开的源码文件中查找文本 |
+| `Ctrl + Alt + G` | 跳转到指定行 |
+| `Ctrl + Z` / `Ctrl + Shift + Z` | 撤销或重做分组调整 |
+| `Esc` | 关闭当前搜索框或面板 |
+
+在 macOS 上可用 `Command` 代替 `Ctrl`。完整源码仅供当前分析查看。浏览器的分析历史和导出的 JSON、CSV 均不包含源码或导入语句摘录。从历史记录恢复后，重新分析项目即可查看代码。
 
 ### 可选的本地演示仓库
 
-CutScope 自带 pyjson5 离线快照。要让程序直接解析三个示例的源码，可在 CutScope 根目录执行以下命令，将第三方项目克隆到同级的 `演示仓库` 文件夹。已有对应版本的目录可以跳过。CutScope 只解析源码，不运行这些项目。
+CutScope 自带 pyjson5 离线快照。若希望从本地工作目录载入三个示例，可在 CutScope 根目录执行以下命令，将第三方项目克隆到同级的 `演示仓库` 文件夹。已有对应版本的目录可以跳过。CutScope 只解析源码，不运行这些项目。
 
 ```sh
 git clone --depth 1 --branch v0.9.28 https://github.com/dpranke/pyjson5.git "../演示仓库/pyjson5"
@@ -120,7 +142,7 @@ OPT  = 所有合法二分中最小的 φ(S)
 
 ### A. 真实软件仓库，约 1 分 45 秒
 
-**启动与复现。** 默认打开 `dpranke/pyjson5`。工作台优先解析本地源码。若缺少该目录，`app/example.json` 提供固定版本的文件、导入关系、行号和源码摘录，工作台重新计算推荐分组、均衡对照和路径下界。切换到其他项目后，可在“新建分析”中点“载入默认项目”，也可从“分析历史”返回默认项目。
+**启动与复现。** 默认打开 `dpranke/pyjson5`。工作台优先解析本地源码。若缺少该目录，`app/example.json` 提供固定版本的 8 份完整 Python 源文件，工作台重新解析导入、调用和定义，并计算推荐分组、均衡对照和路径下界。切换到其他项目后，可在“新建分析”中点“载入默认项目”，也可从“分析历史”查看之前保存的分组报告。
 
 如果要从 GitHub 联网复现，在“新建分析”中选择“GitHub 仓库”，先填地址，再填提交号和项目内目录。
 
@@ -153,17 +175,43 @@ OPT  = 所有合法二分中最小的 φ(S)
 | [app/app.py](app/app.py) | HTTP 服务与报告组装。`GET /` 打开工作台，`GET /example` 返回默认 pyjson5 报告，`GET /demos` 列出本地演示配置，`POST /analyze` 分析预设项目、本地导入或公开仓库，`GET /guide` 打开讲义。 |
 | [app/github_source.py](app/github_source.py) | GitHub URL、提交与下载限制，内存读取源码。 |
 | [app/dependencies.py](app/dependencies.py) | 建立模块索引，解析导入方向与行号，产生解析提示。 |
+| [app/references.py](app/references.py) | 用 Python 语法树追踪导入别名、调用、引用和定义位置。 |
 | [app/partition.py](app/partition.py) | 连通分量、精确与启发式划分、均衡对照、路径下界。 |
-| [app/index.html](app/index.html)、[app/style.css](app/style.css) | 工作台页面结构与响应式样式。 |
+| [app/index.html](app/index.html)、[app/style.css](app/style.css)、[app/workspace.css](app/workspace.css) | 页面布局、响应式样式与深浅主题。 |
 | [app/app.js](app/app.js)、[app/graph.js](app/graph.js) | 交互状态、证据、历史和导出，以及依赖绘图与局部视图。 |
+| [app/reader.js](app/reader.js)、[app/matrix.js](app/matrix.js) | 源码侧栏、文件和符号搜索、依赖矩阵。 |
+| [tools/editor/](tools/editor/)、[app/vendor/editor.js](app/vendor/editor.js) | 源码查看器的构建脚本、锁定的依赖版本和离线运行文件。 |
 | [app/example.json](app/example.json)、[app/icons.svg](app/icons.svg) | pyjson5 的备用快照与本地图标。 |
 | [math-guide.html](math-guide.html) | 十节点分组对比与五节点松弛实验。服务端用相对路径从 `app/` 上一级读取。 |
 | [defense/CutScope.pptx](defense/CutScope.pptx)、[defense/Speaker-Notes.docx](defense/Speaker-Notes.docx) | 10 页主讲加 2 页备查、约 10 分钟逐页讲稿和 5 个追问。 |
 
 [修订版讲稿](defense/CutScope-答辩讲稿-修订稿.docx) 和原始答辩材料保留了早期的演示案例。当前工作台默认使用 pyjson5，操作说明与数值以[项目展示第 9 节](把一张图分为两组%20项目展示.html#repository-example)和本文为准。
 
+### 测试与构建
+
+在仓库根目录运行离线测试，覆盖默认分组、别名、重复导入、同名参数、文件范围和定义定位等场景。
+
+```sh
+python -B -m unittest discover -s tests -v
+```
+
+可选的 [浏览器测试](tests/workspace.cjs) 使用 Node.js、Playwright 和已安装的 Chrome。测试会启动临时本机服务，检查源码跳转、外部导入、矩阵、分组撤销和窄屏显示。请使用原版 pyjson5 示例。如果解释器命令不是 `python`，可将环境变量 `PYTHON` 设为解释器路径。
+
+```sh
+npm install --prefix tests --no-save --package-lock=false playwright
+node tests/workspace.cjs
+```
+
+仓库已包含构建好的查看器。修改 `tools/editor/` 后，可用 Node.js 和 npm 重新生成 `app/vendor/editor.js` 与第三方许可清单。
+
+```sh
+npm ci --prefix tools/editor --ignore-scripts
+npm --prefix tools/editor run build
+```
+
 ## 6. 第三方材料
 
-- [默认快照](app/example.json) 包含 [pyjson5 v0.9.28](https://github.com/dpranke/pyjson5/tree/1b6c1e129e8281b2a703c77b31f89a0cf470f39e) 的导入语句摘录和静态分析结果。原项目版权声明为 Copyright 2014 Google Inc. All rights reserved. 参见 [pyjson5 上游许可文件](third_party/pyjson5-LICENSE.txt)。
+- [默认快照](app/example.json) 包含 [pyjson5 v0.9.28](https://github.com/dpranke/pyjson5/tree/1b6c1e129e8281b2a703c77b31f89a0cf470f39e) 的 `json5/` 目录下的 8 个 Python 文件，保留各文件原有的版权声明。参见 [pyjson5 上游许可文件](third_party/pyjson5-LICENSE.txt)。
+- 只读源码查看器基于 [CodeMirror](https://codemirror.net/)，运行时依赖和许可收录在 [editor-LICENSES.txt](third_party/editor-LICENSES.txt)。
 - [图标文件](app/icons.svg) 内含 Lucide 和 Feather 图标的版权及许可声明。
 - 三个演示仓库的源码由各自的上游仓库提供，使用时请参阅相应的许可文件。

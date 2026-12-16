@@ -15,6 +15,23 @@ function layout(group, rect, adjacent, bridges, axis, side) {
   const ordered = [...group].sort((a,b) => adjacent.get(b).size-adjacent.get(a).size);
   const n = ordered.length;
   if (n === 1) return [[ordered[0],point(.5,.5)]];
+  // Put boundary nodes on the inner rim so cross-group edges remain short.
+  if(n===4 && axis==='x' && w>=156 && h>=170){
+    const gates=ordered.filter(f=>bridges.has(f));
+    const rest=ordered.filter(f=>!bridges.has(f));
+    const inner=side===0?0.95:0.05,outer=1-inner;
+    if(gates.length===1){
+      return [[gates[0],point(inner,.5)],...rest.map((name,i)=>[name,point(outer,.07+.43*i)])];
+    }
+    if(gates.length===2){
+      const [first,second]=gates;
+      // Keep single-neighbour leaves opposite their dependency.
+      rest.sort((a,b)=>Number(adjacent.get(b).has(first))-Number(adjacent.get(a).has(first))
+        +Number(adjacent.get(a).has(second))-Number(adjacent.get(b).has(second)));
+      return [[first,point(inner,.22)],[second,point(inner,.78)],
+        [rest[0],point(outer,.07)],[rest[1],point(outer,.93)]];
+    }
+  }
   const slots = [];
   if (n >= 5 && n <= 8 && w > 300 && h >= 125 && (w >= 390 || n <= 7)) {
     // Center the hub. Keep boundary files on the side nearest the other group.
@@ -24,7 +41,7 @@ function layout(group, rect, adjacent, bridges, axis, side) {
       slots.push(point(.5+.5*Math.cos(angle),.5+.5*Math.sin(angle)));
     }
   } else {
-    const cols = clamp(Math.round(Math.sqrt(n*(w+140)/(h+64)*.47)),1,
+    const cols = axis==='y'?Math.min(2,n):clamp(Math.round(Math.sqrt(n*(w+140)/(h+64)*.47)),1,
       Math.max(1,Math.min(n,1+Math.floor(w/145))));
     const rows = Math.ceil(n/cols);
     for (let row=0;row<rows;row++) {
@@ -84,7 +101,8 @@ function route(a,b,points,reciprocal) {
 }
 
 export class DependencyGraph {
-  constructor(container,onSelect) {
+  constructor(container,onSelect,onInspect) {
+    this.onInspect=onInspect;
     this.el=container;
     this.onSelect=onSelect;
     this.svg=svg('svg',{class:'graph',role:'group','aria-label':'导入关系，箭头指向被导入的文件'});
@@ -140,8 +158,10 @@ export class DependencyGraph {
     const [nA,nB]=groups.map(g=>g.length);
     const n=nA+nB;
     const split=nB===0?1:nA===0?0:clamp(Math.sqrt(nA)/(Math.sqrt(nA)+Math.sqrt(nB)),.23,.77);
-    const worldW = mobile?Math.max(width,342):Math.max(width,n>12?1090:800);
-    const worldH = mobile?Math.max(height,Math.ceil(nA/2)*63+Math.ceil(nB/2)*63+122):Math.max(height,n>10?Math.ceil(n/6)*81+160:395);
+    const worldW = mobile?Math.max(width,354):Math.max(width,n>12?1120:820);
+    const mobileHeight=count=>count?Math.ceil(count/2)*57+30:0;
+    const worldH = mobile?Math.max(height,mobileHeight(nA)+mobileHeight(nB)+88):Math.max(height,n>10?Math.ceil(n/6)*81+160:395);
+    const horizontalSplit=mobileHeight(nA)/(mobileHeight(nA)+mobileHeight(nB));
     this.worldW=worldW; this.worldH=worldH;
     this.base=Math.min(width/worldW,height/worldH);
     this.zoom=1;this.tx=(width-worldW*this.base)/2;this.ty=(height-worldH*this.base)/2;
@@ -150,11 +170,12 @@ export class DependencyGraph {
       if(!group.length)continue;
       const start=index?split:0, end=index?1:split;
       const rect=mobile
-        ? {x:81,y:46+(worldH-115)*start+23,w:worldW-162,h:(worldH-115)*(end-start)-46}
-        : {x:start*worldW+86,y:72,w:Math.max(0,(end-start)*worldW-172),h:worldH-151};
+        ? {x:86,y:44+(worldH-88)*(index?horizontalSplit:0)+43,w:worldW-172,
+           h:(worldH-88)*(index?1-horizontalSplit:horizontalSplit)-86}
+        : {x:start*worldW+102,y:72,w:Math.max(0,(end-start)*worldW-204),h:worldH-151};
       for(const [name,p] of layout(group,rect,this.adjacent,this.bridges,axis,index)) {
         const filename=name.split('/').pop();
-        p.text=filename.length>14?filename.slice(0,9)+'…'+filename.slice(-4):filename;
+        p.text=filename.length>15?filename.slice(0,10)+'…'+filename.slice(-4):filename;
         p.width=Math.max(102,Math.round(p.text.length*7.85+42));
         p.group=index?'b':'a';
         this.points.set(name,p);
@@ -186,8 +207,20 @@ export class DependencyGraph {
       const a=this.points.get(edge.source), b=this.points.get(edge.target);
       const reverse=incoming.get(edge.source).has(edge.target);
       path.setAttribute('d',route(a,b,points,reverse));
-      this.links.push({path,edge,a,b,reverse});
-      this.layer.append(path);
+      const hit=svg('path',{class:'edge-hit',d:path.getAttribute('d'),role:'button',tabindex:0,
+        'aria-label':'查看 '+edge.source+' 导入 '+edge.target+' 的源码'});
+      hit.append(svg('title',{},edge.source+' → '+edge.target+' · 点击查看源码'));
+      hit.addEventListener('pointerdown',e=>e.stopPropagation());
+      hit.addEventListener('pointerenter',()=>this.highlightEdge(edge));
+      hit.addEventListener('pointerleave',()=>this.highlight(this.selection));
+      hit.addEventListener('focus',()=>this.highlightEdge(edge));
+      hit.addEventListener('blur',()=>this.highlight(this.selection));
+      hit.addEventListener('click',()=>this.onInspect(edge));
+      hit.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();this.onInspect(edge)}
+      });
+      this.links.push({path,hit,edge,a,b,reverse});
+      this.layer.append(path,hit);
     }
     for(const [name,p] of this.points) {
       const g=svg('g',{class:'vertex '+p.group,'data-name':name,role:'button',tabindex:0,
@@ -215,6 +248,15 @@ export class DependencyGraph {
       const y0=Math.min(...points.map(p=>p.y))-36;
       const y1=Math.max(...points.map(p=>p.y))+36;
       layer.append(svg('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,rx:22,class:'outline'}));
+    }
+  }
+
+  highlightEdge(edge) {
+    if(!this.nodes||this.drag)return;
+    for(const [file,node] of this.nodes)node.classList.toggle('dim',file!==edge.source&&file!==edge.target);
+    for(const link of this.links){
+      link.path.classList.toggle('dim',link.edge!==edge);
+      link.path.classList.toggle('focused',link.edge===edge);
     }
   }
 
@@ -274,7 +316,10 @@ export class DependencyGraph {
       this.nodes.get(d.node).setAttribute('transform','translate('+d.p.x+','+d.p.y+')');
       this.drawHulls();
       const points=[...this.points.values()];
-      for(const {path,a,b,reverse} of this.links)if(a===d.p||b===d.p) path.setAttribute('d',route(a,b,points,reverse));
+      for(const {path,hit,a,b,reverse} of this.links)if(a===d.p||b===d.p){
+        const curve=route(a,b,points,reverse);
+        path.setAttribute('d',curve);hit.setAttribute('d',curve);
+      }
     });
     const finish=e=>{
       const d=this.drag;
