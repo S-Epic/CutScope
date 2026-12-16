@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把一张图分成两组 · 均匀最稀疏割手稿导读</title>
+<style>
+:root{color-scheme:light;--ink:#172f37;--teal:#006e68;--rust:#ae462b;--line:#cddbd6;--paper:#faf8f2;--sub:#475e61;--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;--sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 var(--sans);overflow-wrap:break-word}a{color:var(--teal);text-underline-offset:4px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ab421a;outline-offset:4px}button,input{font:inherit}p{margin:.85em 0}h1,h2,h3{line-height:1.33;text-wrap:balance}.content p,.proofsteps li{text-wrap:pretty}h1,h2{font-family:var(--serif);letter-spacing:-.025em}.hero>div{container-type:inline-size}h1{font-size:clamp(30px,5.4vw,72px);font-size:clamp(28px,12cqw,72px);margin:.13em 0 .18em;font-weight:800}h2{font-size:clamp(27px,4vw,40px);margin:0 0 20px}h3{font-size:1.17rem;margin:22px 0 8px}strong{font-weight:670}header{border-bottom:1px solid var(--line)}.mast{max-width:1220px;margin:auto;padding:14px clamp(18px,5vw,64px);display:flex;justify-content:space-between;align-items:center;font-size:.86rem}.mast span:first-child{font-weight:700}.mast a{text-decoration:none}.hero{max-width:1220px;margin:auto;padding:54px clamp(18px,5vw,64px) 46px;display:grid;grid-template-columns:1.16fr .84fr;align-items:center;gap:6%}.en{display:block;color:var(--sub);font:italic 1.05rem/1.5 Georgia,serif;max-width:590px}.hero p{font-size:1.15rem;line-height:1.75;margin:14px 0 0;max-width:620px}.hero figure{margin:0}.hero svg{width:100%;height:auto;display:block}.main{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:172px minmax(0,810px);gap:clamp(28px,5vw,75px);padding:0 clamp(18px,5vw,64px) 48px}.main nav{align-self:start;position:sticky;top:25px;padding:12px 0 18px;border-top:2px solid var(--ink)}.main nav p{margin:0 0 6px;font-size:.85rem;color:var(--sub)}.main nav a{display:block;text-decoration:none;color:var(--ink);padding:.32em 0;font-size:.95rem}.main nav a:hover{color:var(--teal);text-decoration:underline}.main nav .num{color:var(--teal);font:14px/1.2 ui-monospace,monospace;margin-right:.65em}.content{min-width:0}.chapter{padding:32px 0 38px;border-top:1px solid var(--line)}.chapter:first-child{border-top:2px solid var(--ink)}.section-tag{display:block;color:var(--teal);font:600 .84rem/1.4 var(--sans);margin-bottom:10px}.mathrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:16px 10px;margin:14px 0;text-align:center;background:#eff3eb;border-block:1px solid var(--line);font-size:clamp(15px,2.25vw,20px);line-height:1.7}.frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.45;font-variant-numeric:lining-nums}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em .13em}.frac>span+span{padding:.13em .25em 0}.sym{font:italic 1.13em Georgia,serif}.note{border-left:3px solid var(--teal);background:#edf2ed;padding:11px 17px;margin:16px 0;color:#224347}.note p{margin:.2em 0}.detail{background:#fcfbf7;border:1px solid var(--line);border-radius:6px;padding:10px 15px;margin-top:16px}.detail summary{cursor:pointer;font-weight:620;color:var(--teal)}.proofsteps{padding-left:1.5em}.proofsteps li{margin:12px 0;padding-left:.22em}.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compare>div{border-top:2px solid var(--teal);padding:.35em .2em}.compare>div+div{border-color:var(--rust)}.compare strong{display:block}.compare p{margin:.2em 0}.refs{font-size:.9rem;color:var(--sub);margin-top:24px}.refs a{display:inline-block;margin-right:.7em}footer{border-top:1px solid var(--line);font-size:.83rem;color:var(--sub);padding:20px;text-align:center}code{font-family:ui-monospace,monospace;font-size:.97em}
+@media(max-width:820px){.hero{padding-top:32px;gap:2%;grid-template-columns:1.2fr .8fr}.main{display:block}.main nav{position:static;display:flex;flex-wrap:wrap;column-gap:14px;padding:8px 0;border-top:1px solid var(--line)}.main nav p{display:none}.main nav a{font-size:.85rem}.main nav .num{margin-right:.25em}.chapter{padding:27px 0}.hero p{font-size:1.02rem}}
+@media(max-width:600px){.hero{display:block;padding-bottom:20px}.hero figure{max-width:390px;margin:12px auto 0}.compare{grid-template-columns:1fr;gap:7px}.mast{font-size:.8rem}.hero svg{max-height:155px}.main{padding-bottom:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:white;font-size:11pt}.main nav,.mast a{display:none}.main,.hero{display:block}.hero figure{max-width:320px}.chapter{break-inside:auto}.hero{padding:10px 0}.main{padding:0}.mathrow,.note{break-inside:avoid}}
+</style>
+<style>
+.scw{--w-ink:#172f37;--w-teal:#006e68;--w-rust:#a94026;--w-border:#c4d5cf;--w-soft:#eef4f0;color:var(--w-ink);margin:1.25rem 0;line-height:1.55;font-family:inherit}
+.scw *{box-sizing:border-box}
+.scw .w-layout{margin-top:.8rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;border:1px solid var(--w-border);border-radius:12px;overflow:hidden;background:#fffef9}
+.scw .w-stage{padding:1rem;background:var(--w-soft);display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-width:0}
+.scw .w-panel{padding:1.1rem 1.2rem;display:flex;flex-direction:column;justify-content:center;gap:.55rem;min-width:0}
+.scw h3{margin:0 0 .35rem;font-size:1.15rem;color:var(--w-ink)}
+.scw .w-lead,.scw .w-note,.scw .w-caption{margin:0}.scw .w-lead{font-size:.97rem}.scw .w-note,.scw .w-caption{color:#415c60;font-size:.88rem}
+.scw .w-caption{text-align:center}
+.scw .w-chart{position:relative;width:100%;height:180px;margin:auto;max-width:370px}
+.scw .w-chart svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.scw .w-edge{stroke:#839997;stroke-width:1.5}.scw .w-edge.cross{stroke:var(--w-rust);stroke-width:2;stroke-dasharray:5 3}
+.scw .w-node{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:38px;min-width:59px;padding:.22rem .42rem;border:1.5px solid var(--w-teal);border-radius:8px;background:#fffefb;color:var(--w-teal);font:inherit;font-size:1rem;font-weight:700;cursor:pointer;line-height:1.15}
+.scw .w-node[data-side=b]{background:#eaf0f6;border-color:#3c5b78;color:#263f58}
+.scw .w-node small{font-size:.73rem;font-weight:500}
+.scw button:focus-visible,.scw input:focus-visible,.scw summary:focus-visible{outline:3px solid #c65e29;outline-offset:3px}
+.scw .w-actionrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.scw .w-action,.scw .w-try{appearance:none;font:inherit;font-size:.9rem;font-weight:600;padding:.42rem .7rem;border-radius:6px;border:1px solid var(--w-teal);color:var(--w-teal);background:#fffefb;cursor:pointer}
+.scw .w-action:hover,.scw .w-try:hover,.scw .w-node:hover{box-shadow:0 0 0 2px #a8cfc6}
+.scw .w-action.primary{background:var(--w-teal);color:white}.scw .w-action:disabled{opacity:.55;cursor:default}
+.scw .w-score{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;color:var(--w-ink)}
+.scw .w-score strong{font-size:1.7rem;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--w-teal)}
+.scw .w-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.22rem .65rem;margin:0;font-size:.9rem}
+.scw .w-dl dt,.scw .w-dl dd{margin:0;min-width:0}.scw .w-dl dd{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+.scw details{margin-top:.6rem;border-top:1px solid var(--w-border);padding-top:.45rem}
+.scw summary{cursor:pointer;font-size:.93rem;color:var(--w-teal);font-weight:650}
+.scw .w-tab{width:100%;font-size:.91rem;margin:.4rem 0;border-collapse:collapse}
+.scw .w-tab th,.scw .w-tab td{text-align:left;border-bottom:1px solid var(--w-border);padding:.27rem .35rem}
+.scw .w-vector{width:100%;height:auto;max-height:235px;display:block;margin:auto}
+.scw .w-vector text{fill:var(--w-ink);font:600 15px system-ui,sans-serif;paint-order:stroke;stroke:#eef4f0;stroke-width:3px;stroke-linejoin:round}
+.scw .w-vector text[data-o]{font-size:12px;font-weight:500}
+.scw .w-slider{display:block;width:100%;accent-color:var(--w-teal);cursor:pointer;min-height:30px;margin:0}
+.scw .w-scale{display:flex;justify-content:space-between;color:#415c60;font-size:.8rem;line-height:1.3}
+.scw .w-read-label{display:flex;justify-content:space-between;align-items:baseline;font-size:.91rem;font-weight:650}
+.scw .w-read-label output{font-size:1.1rem;color:var(--w-teal)}
+.scw .w-key{font-weight:650;color:var(--w-ink)}
+.scw .w-status{font-size:.86rem;color:#415c60;min-height:1.3em;line-height:1.35;margin:0}
+@media(max-width:700px){.scw .w-layout{grid-template-columns:1fr}.scw .w-panel,.scw .w-stage{padding:.85rem}.scw .w-chart{height:158px}.scw .w-vector{max-height:190px}.scw .w-node{min-width:50px;min-height:34px}}
+@media print{.scw .w-layout{break-inside:avoid}.scw button,.scw .w-slider{color:inherit}.scw .w-stage,.scw .w-action{print-color-adjust:exact}}
+.cut-lab{border:1px solid var(--w-border);border-radius:12px;background:#fffef9;overflow:hidden}
+.cut-choices{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--w-border)}
+.cut-choice{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:12px 18px;background:transparent;border:0;color:var(--w-ink);text-align:left;cursor:pointer;line-height:1.5}
+.cut-choice+.cut-choice{border-left:1px solid var(--w-border)}
+.cut-choice:hover{background:var(--w-soft)}
+.cut-choice[aria-pressed=true]{background:var(--w-teal);color:white}
+.cut-choice:focus-visible{outline-offset:-4px!important}
+.cut-choice b{font-size:1.02rem}.cut-choice small{display:block;font-size:.85rem;opacity:.92}
+.cut-choice .cut-value{white-space:nowrap;font:600 1.36rem/1.2 Georgia,serif;font-variant-numeric:lining-nums}
+.cut-drawing{background:var(--w-soft);padding:18px 22px 12px}
+.cut-legend,.cut-legend span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.cut-legend{font-size:.86rem;gap:7px 22px;color:#334e52}
+.cut-legend span:before{content:"";display:inline-block;border-radius:50%;width:11px;height:11px;border:2px solid var(--w-teal);background:var(--w-teal)}
+.cut-legend span:nth-child(2):before{background:#f1f6fc;border-color:#426584}
+.cut-legend span:nth-child(3):before{height:0;width:21px;border:none;border-radius:0;border-top:2px dashed var(--w-rust);background:none}
+.cut-drawing .w-chart{height:clamp(166px,23vw,202px);margin:0 25px 8px;max-width:none;width:auto}
+.cut-drawing .w-chart svg{overflow:visible}
+.cut-drawing .w-edge{stroke:#819a9a;stroke-width:2}
+.cut-drawing .w-edge.cross{stroke-width:3;stroke-dasharray:7 4}
+.cut-drawing .w-node{width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:1.07rem;font-weight:650;border-width:2px;background:var(--w-teal);color:white}
+.cut-drawing .w-node[data-side=b]{border-color:#426584;color:#233f5a;background:#f1f6fc}
+.cut-drawing .w-node[aria-disabled=true]{cursor:not-allowed}
+.cut-readout{display:grid;grid-template-columns:1fr auto 1.55fr auto 1.7fr;align-items:center;text-align:center;padding:15px 10px 10px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cut-readout span{font-size:.86rem;color:var(--sub)}
+.cut-readout b{font-weight:600;display:block;font-size:1.21rem;color:var(--ink)}
+.cut-readout span:first-child b{color:var(--w-rust)}
+.cut-readout span:last-child b{color:var(--w-teal)}
+.cut-readout i{font:1.4rem Georgia,serif;color:#738984}
+.cut-lab .w-status{font-size:.95rem;line-height:1.6;color:#243f43;padding:0 18px 14px;text-align:center}
+.cut-lab details{padding:10px 18px;margin:0}
+.cut-lab .w-note{margin-top:.5rem}
+.cut-pair-grid{display:grid;grid-template-columns:repeat(var(--pair-columns),1fr);gap:5px;margin:.7rem 0 .3rem}
+.cut-pair-grid span{display:block;text-align:center;background:#eef2ef;border-radius:4px;font-size:.86rem;color:#3c565d;padding:3px}
+.cut-pair-grid .linked{background:#fce6d8;color:#92371e;font-weight:700}
+.cut-lab .w-tab{font-variant-numeric:tabular-nums}
+.cut-lab tr.optimal{background:#e5f2e9;color:#025d55;font-weight:700}
+.cut-lab .w-tab button{padding:.18em .54em;font-size:inherit}
+@media(max-width:600px){
+  .cut-choice{display:block;padding:9px 10px}
+  .cut-pair-grid{grid-template-columns:repeat(var(--small-columns),1fr);gap:3px}
+  .cut-pair-grid span{padding:3px 0;font-size:.8rem}.cut-choice b{font-size:.92rem}
+  .cut-choice small{font-size:.78rem}.cut-choice .cut-value{font-size:1.1rem}
+  .cut-drawing{padding:6px 10px 12px}.cut-drawing .w-chart{margin:0 19px}
+  .cut-drawing .w-node{width:34px;height:34px;font-size:.92rem}
+  .cut-legend{gap:4px 10px;font-size:.77rem}
+  .cut-readout{padding:12px 4px 8px;grid-template-columns:1fr auto 1.45fr auto 1.65fr}
+  .cut-readout span,.cut-lab .w-tab{font-size:.8rem}.cut-readout b{font-size:clamp(.81rem,3.65vw,1rem)}
+  .cut-readout i{font-size:1.04rem}
+  .cut-lab .w-status{font-size:.89rem;text-align:left;padding:0 12px 12px}
+  .cut-lab details{padding:10px 12px}
+  .cut-lab .w-tab th,.cut-lab .w-tab td{padding:.35em .14em}
+}
+</style>
+</head>
+<body>
+<header><div class="mast"><span>统计模型 · 手稿导读</span><a href="#reading">手稿与参考资料 ↓</a></div></header>
+<div class="hero"><div><h1>把一张图分成两组</h1><span class="en" lang="en">Near-square-root logarithmic integrality gaps for uniform sparsest cut</span><p>先用十个文件比较两种拆分方案，再看一张五节点图。它的最佳分组得分是 <b>0.50</b>。为什么换成向量后，最低分能降到 <b>0.45</b>？</p></div>
+<figure><svg viewBox="0 0 430 180" role="img" aria-labelledby="hero-alt"><title id="hero-alt">同一张五节点图，两种优化规则。数轴上，向量最优 0.45 在真实分组最优 0.50 的左边。</title>
+<path d="M40 98H392m-8-5 8 5-8 5" fill="none" stroke="#83948c" stroke-width="1.5"/>
+<path d="M104 99V60H298V99" fill="none" stroke="#aebdb4" stroke-dasharray="4 5"/>
+<circle cx="104" cy="98" r="7" fill="#006e68"/><rect x="291" y="91" width="14" height="14" rx="2" fill="#ae462b"/>
+<g font-family="Georgia,serif" font-size="36" text-anchor="middle"><text x="104" y="47" fill="#006e68">0.45</text><text x="298" y="47" fill="#ae462b">0.50</text></g>
+<g text-anchor="middle" fill="#27434a" font-size="15"><text x="104" y="132">向量方案的最低分</text><text x="298" y="132">真实分组的最低分</text></g></svg></figure></div>
+<div class="main"><nav aria-label="导读目录"><p>导读目录</p><a href="#cut"><span class="num">01</span>怎样给划分打分</a><a href="#vec"><span class="num">02</span>把标签换成向量</a><a href="#gap"><span class="num">03</span>算清两个最优值</a><a href="#theorem"><span class="num">04</span>间隙能有多大</a><a href="#proof"><span class="num">05</span>理解证明思路</a></nav>
+<main class="content">
+<section class="chapter" id="cut">
+<span class="section-tag">01　从十个文件说起</span>
+<h2>少切一条边，分组就更好吗？</h2>
+<p>假设要把十个源文件拆成两个模块。把每个文件画成一个点，有依赖关系的两个点之间连一条边。为了先看清分组的影响，这里忽略依赖方向，每条边的权重都取 1。</p>
+<p>把图上的点分成甲、乙两组，每组至少有一个点。这样的一次划分叫作一个<strong>割</strong>。一条边的两个端点如果分属两组，这条边就是<strong>跨组边</strong>。在文件的例子里，它代表拆分后仍需维护的一项模块间依赖。</p>
+<p><strong>最小割</strong>让跨组边的总权重尽可能小。在下图中，A 只和 B 相连，将 A 单独分出去就只需切断一条边。但这样只分开了 9 对文件。如果多切一条边就能分开 25 对文件，哪种方案的平均代价更低？</p>
+<div class="mathrow"><span>稀疏度 φ(<i>S</i>) =</span><span class="frac"><span>跨组边的权重之和</span><span>甲组点数 × 乙组点数</span></span></div>
+<p>这里用 <i>S</i> 表示甲组。从两组中各选一个点，就得到一对被分开的点。把两组的点数相乘，便能算出这样的点对有多少。<strong>即使这两个点之间没有边，也算一对。</strong>我们把每对点被分开的价值称为这对点的“需求”。每对点的需求都等于 1，这就是“均匀”的含义。边的权重仍然可以各不相同。</p>
+<p>稀疏度衡量的是每分开一对点，平均要付出多少代价。在所有合法的分法中，得分最低的就是<strong>均匀最稀疏割</strong>，这个最低分记作 <strong>OPT</strong>。</p>
+<figure class="scw" id="scw-cut">
+  <h3>在同一张图上比较两种分法</h3>
+  <p class="w-lead">先点“均匀最稀疏割”，观察跨组边和跨组点对各增加了多少。也可以点击节点，试试自己的分法。</p>
+  <div class="cut-lab" style="margin-top:.8rem">
+    <div class="cut-choices" role="group" aria-label="比较两种最优划分">
+      <button type="button" class="cut-choice" data-min aria-pressed="true"><span><b>最小割</b><small>切断的边最少</small></span><span class="cut-value">φ = 1/9</span></button>
+      <button type="button" class="cut-choice" data-best aria-pressed="false"><span><b>均匀最稀疏割</b><small>平均代价最低</small></span><span class="cut-value">φ = 2/25</span></button>
+    </div>
+    <div class="cut-drawing">
+      <div class="w-chart" role="group" aria-label="十个顶点，点击换组。每组至少保留一个点。">
+        <svg aria-hidden="true"><g data-lines></g></svg>
+        <button type="button" class="w-node" data-node="0" style="left:0%;top:50%">A</button>
+        <button type="button" class="w-node" data-node="1" style="left:18%;top:50%">B</button>
+        <button type="button" class="w-node" data-node="2" style="left:32%;top:16%">C</button>
+        <button type="button" class="w-node" data-node="3" style="left:32%;top:84%">D</button>
+        <button type="button" class="w-node" data-node="4" style="left:46%;top:50%">E</button>
+        <button type="button" class="w-node" data-node="5" style="left:64%;top:16%">F</button>
+        <button type="button" class="w-node" data-node="6" style="left:64%;top:84%">G</button>
+        <button type="button" class="w-node" data-node="7" style="left:82%;top:50%">H</button>
+        <button type="button" class="w-node" data-node="8" style="left:100%;top:16%">I</button>
+        <button type="button" class="w-node" data-node="9" style="left:100%;top:84%">J</button>
+      </div>
+      <div class="cut-legend"><span data-side-a>甲组 1 个点</span><span data-side-b>乙组 9 个点</span><span>跨组边</span></div>
+    </div>
+    <div class="cut-readout">
+      <span>跨组边数<b data-edges>1 条</b></span><i>÷</i>
+      <span>跨组点对数<b data-pairs>1 × 9 = 9</b></span><i>=</i>
+      <span>稀疏度 φ<b data-score>1/9 ≈ 0.111</b></span>
+    </div>
+    <p class="w-status" aria-live="polite" data-status></p>
+    <details>
+      <summary>分母里有哪些点对？</summary>
+      <p class="w-note" data-pair-note></p>
+      <div class="cut-pair-grid" data-pair-list></div>
+    </details>
+    <details>
+      <summary>枚举全部 511 种划分，验证最优值</summary>
+      <p class="w-note">把甲乙两组的名字对调，仍算同一种割。为了避免重复，我们固定 A 在甲组，给其余 9 个点分别选组。去掉乙组为空的情况，共有 2⁹ − 1 = 511 种割。下表按两组的大小分类。点“查看”就能在图上看到这一类中得分最低的分法。</p>
+      <table class="w-tab"><thead><tr><th scope="col">组大小</th><th scope="col">割数</th><th scope="col">最少边数</th><th scope="col">最低分</th><th scope="col">分组</th></tr></thead><tbody data-by-size></tbody></table>
+    </details>
+  </div>
+  <noscript>单独分出 A 只需切断 AB，得分为 1/9。将 A、B、C、D、E 与其余五个点分开，需要切断 CF 和 DG，得分为 2/25。</noscript>
+</figure>
+<div class="note"><p><strong>为什么多切一条边反而更好？</strong> 单独分出 A，切断 1 条边，分开 9 对点。沿左右两侧分组，切断 2 条边，分开 25 对点。切断的边数翻了一倍，分开的点对数却增加到原来的 25/9 倍。因此 <strong>2/25 &lt; 1/9</strong>。</p>
+<p><strong>两组一定要一样大吗？</strong> 这张图恰好是每组 5 个点时得分最低。均匀需求只规定每对点都算一份，并没有规定每组要有几个点。在<a href="#gap">后面的五节点图</a>中，单独分出一个点也能得到最低分。</p></div>
+</section>
+<section class="chapter" id="vec">
+<span class="section-tag">02　从分组到距离</span>
+<h2>为什么可以用距离给分组打分？</h2>
+<p>回到刚才的五五分组。给甲组的 A 到 E 都贴上标签 0，给乙组的 F 到 J 都贴上标签 1。现在只看两个点的标签，就能判断它们有没有被分开。</p>
+<div class="compare">
+  <div><strong>同组的 B 和 C</strong><p>标签都是 0，差的平方是 (0 − 0)² = 0。它们之间有边，但这条边留在组内，不增加代价。</p></div>
+  <div><strong>跨组的 A 和 F</strong><p>标签分别是 0 和 1，差的平方是 (0 − 1)² = 1。它们之间没有边，所以只在分母中计 1。</p></div>
+</div>
+<p>再看 C 和 F。它们分属两组，彼此又有一条权重为 1 的边，所以分子和分母都加 1。对所有点对做同样的计算，就得到了熟悉的 <strong>2/25</strong>。</p>
+<h3>把同一个公式写成距离的形式</h3>
+<p>记第 <i>i</i> 个点的标签为 <i>xᵢ</i>，令 <i>dᵢⱼ</i> = (<i>xᵢ</i> − <i>xⱼ</i>)²。再用 <i>cᵢⱼ</i> 表示两点之间的边权，没有边时取 0。下面的 <i>i &lt; j</i> 表示每对点只计算一次。</p>
+<div class="mathrow"><span>得分 =</span><span class="frac"><span>所有点对的加权距离之和</span><span>所有点对的距离之和</span></span><span>=</span><span class="frac"><span>∑<sub>i&lt;j</sub> cᵢⱼ dᵢⱼ</span><span>∑<sub>i&lt;j</sub> dᵢⱼ</span></span></div>
+<p>用 0、1 标签时，<i>dᵢⱼ</i> 只有两种取值。同组为 0，跨组为 1。因此分子恰好是跨组边的总权重，分母恰好是跨组点对数。</p>
+<h3>如果每个点可以取一个向量呢？</h3>
+<p>不妨把每个顶点放在空间中的某个位置，用向量 <i>vᵢ</i> 记录它的位置。我们保留上面的公式，把 <i>dᵢⱼ</i> 换成两个向量之间的<strong>欧氏距离的平方</strong>，即 ‖<i>vᵢ</i> − <i>vⱼ</i>‖²。现在两点之间的平方距离可以有更多取值。</p>
+<p>向量的位置要满足两个条件。首先，至少要有两个点的位置不同，才能保证分母大于 0。其次，任意三个点的平方距离都要满足三角不等式 <i>dᵢₖ ≤ dᵢⱼ + dⱼₖ</i>。为什么要单独检查这一点？距离平方后，三角不等式未必成立。比如数轴上的 0、1、2，首尾距离的平方是 4，分两段算只有 1 + 1。这种放法就不合法。</p>
+<div class="note"><p>把一组点放在数轴上的 0，另一组放在 1，就能用向量表示任何真实划分。允许更多选择后，最低分只会降低或保持不变。这种做法叫作<strong>松弛</strong>。这里用的是 Goemans–Linial 松弛，最优值记作 <strong>GL</strong>，因此 <strong>GL ≤ OPT</strong>。</p></div>
+<details class="detail"><summary>为什么手稿把分母固定为 1？</summary>
+<p>把所有向量同时放大 2 倍，所有平方距离都变为原来的 4 倍，分子和分母也同时乘以 4。比值不变，三角不等式仍然成立。因此只要分母为正，就可以统一缩放向量，让分母等于 1。接下来只需最小化分子。</p></details>
+<details class="detail"><summary>为什么这叫作半正定规划（SDP）？</summary>
+<p>把向量两两做内积，排成矩阵 <i>G</i>，其中 <i>Gᵢⱼ = vᵢ · vⱼ</i>。对任意实向量 <i>a</i>，都有 <i>a</i>ᵀ<i>Ga</i> = ‖∑ᵢ <i>aᵢvᵢ</i>‖² ≥ 0。这样的矩阵称为半正定矩阵。反过来，任何实对称半正定矩阵都可以写成一组向量的内积矩阵。</p>
+<p>平方距离可以写成 <i>dᵢⱼ = Gᵢᵢ + Gⱼⱼ − 2Gᵢⱼ</i>。把分母固定为 1 以后，目标函数和三角不等式对矩阵元素都是线性的。再要求 <i>G</i> 半正定，就得到了半正定规划。</p></details>
+</section>
+<section class="chapter" id="gap">
+<span class="section-tag">03　五节点实验</span>
+<h2>向量能得到真实分组达不到的低分吗？</h2>
+<p>我们已经知道 GL ≤ OPT。有没有一张图能让 GL 严格小于 OPT？换一张只有五个点的图，就能逐一检查所有分法，再把最低分与向量的最优值比较。</p>
+<p>左边有两个 U 点，右边有三个 V 点。每个 U 点都与三个 V 点相连，同侧的点之间没有边。这就是完全二部图 <i>K</i><sub>2,3</sub>，一共六条边，边权都是 1。U、V 描述的是图本身的结构，甲、乙才是你选的分组。</p>
+<figure class="scw" id="scw-five">
+  <h3>第一步　找出真实分组的最低分</h3>
+  <p class="w-lead">初始分法把两个 U 点放在甲组，三个 V 点放在乙组。点击节点换组，或者用下方按钮比较两种最优分法。</p>
+  <div class="w-layout">
+    <div class="w-stage">
+      <div class="w-chart" role="group" aria-label="点击五个节点调整分组">
+        <svg aria-hidden="true"><g data-lines></g></svg>
+        <button type="button" class="w-node" data-node="0" style="left:21%;top:28%">U₁ <small>甲</small></button>
+        <button type="button" class="w-node" data-node="1" style="left:21%;top:72%">U₂ <small>甲</small></button>
+        <button type="button" class="w-node" data-node="2" style="left:79%;top:13%">V₁ <small>乙</small></button>
+        <button type="button" class="w-node" data-node="3" style="left:79%;top:50%">V₂ <small>乙</small></button>
+        <button type="button" class="w-node" data-node="4" style="left:79%;top:87%">V₃ <small>乙</small></button>
+      </div>
+      <p class="w-caption">橙色虚线表示跨组边，灰色实线表示组内边。</p>
+    </div>
+    <div class="w-panel">
+      <div class="w-score">当前稀疏度 <strong data-score>1</strong></div>
+      <dl class="w-dl"><dt>跨组边数</dt><dd data-edges>6 条</dd><dt>跨组点对数</dt><dd data-pairs>2 × 3 = 6 对</dd></dl>
+      <div class="w-actionrow"><button type="button" class="w-action primary" data-best>看一组最优划分</button><button type="button" class="w-action" data-alternative>试试二三分组</button><button type="button" class="w-action" data-reset>恢复初始划分</button></div>
+      <p class="w-status" aria-live="polite" data-status></p>
+    </div>
+  </div>
+  <details><summary>枚举所有划分，检查最优值</summary>
+    <p class="w-note">固定 U₁ 在甲组，其余四个点可以自由选组。去掉乙组为空的情况，共有 2⁴ − 1 = 15 种割。把得分相同的划分合并在一行，就得到下表。</p>
+    <table class="w-tab"><thead><tr><th scope="col">稀疏度</th><th scope="col">不同割的个数</th></tr></thead><tbody data-tally></tbody></table>
+  </details>
+  <noscript>初始割为 6/6 = 1。把 V₁ 单独放在甲组时，有 2 条跨组边和 4 对跨组点，稀疏度为 1/2。枚举全部 15 种割可知这是最小值。</noscript>
+</figure>
+<p>按左右两侧分组，六条边全部跨组，分开 2 × 3 对点，得分为 6/6 = 1。单独分出一个 V 点，只切断 2 条边，却分开了 4 对点，得分降到 2/4 = 1/2。</p>
+<p>还有另一种最优分法。把 U₁ 和 V₁ 放在甲组，其余三个点放在乙组，得分为 3/6，仍是 1/2。展开枚举表可以核实，15 种分法里没有更低的分数。因此这张图的<strong>真实最优值 OPT = 0.50</strong>。</p>
+<h3>第二步　让没有边的点对离得更远</h3>
+<p>观察得分公式。六对 U–V 之间有边，它们的平方距离同时计入分子和分母。两个 U 点之间和三个 V 点两两之间都没有边，这四对点的平方距离只计入分母。只要让六条边的平方距离都保持为 1，同时增大其余四对点的平方距离之和，得分就会下降。</p>
+<figure class="scw" id="scw-vector">
+  <h3>移动向量，观察松弛分数</h3>
+  <p class="w-lead">把 U₁ 和 U₂ 放在竖轴上，关于原点对称。三个 V 点在水平面上围成一个等边三角形，中心也在原点。向左拖动滑块，两个 U 点会靠近原点，三个 V 点会向外移动。注意观察分母的变化。</p>
+  <div class="w-layout">
+    <div class="w-stage">
+      <svg class="w-vector" viewBox="0 0 320 190" role="img" aria-labelledby="w-vector-title w-vector-desc">
+        <title id="w-vector-title">五个三维向量的端点</title><desc id="w-vector-desc">两个 U 点在垂直轴上关于原点 O 对称，三个 V 点在水平面上以 O 为中心等距分布。本图为斜投影。</desc>
+        <g data-scene></g>
+      </svg>
+      <p class="w-caption">图中显示的是投影，计算时用的是三维坐标。</p>
+    </div>
+    <div class="w-panel">
+      <label class="w-read-label" for="scw-parameter">U 点到原点的平方距离 t <output for="scw-parameter" data-param>1/2</output></label>
+      <input id="scw-parameter" class="w-slider" type="range" min="24" max="36" step="1" value="36">
+      <div class="w-scale"><span>1/3</span><span>1/2</span></div>
+      <dl class="w-dl"><dt>U₁、U₂ 的平方距离</dt><dd data-u>2</dd><dt>每对 V 点的平方距离</dt><dd data-v>3/2</dd><dt>全部 10 对点的平方距离之和</dt><dd data-sum>25/2</dd></dl>
+      <div class="w-score">向量分数 <strong data-result>0.480</strong></div>
+      <p class="w-status" aria-live="polite" data-vstatus></p>
+    </div>
+  </div>
+  <details><summary>为什么滑块只能从 1/3 移到 1/2？</summary>
+    <p class="w-note">U 点到原点的平方距离是 <i>t</i>，V 点到原点的平方距离是 1 − <i>t</i>。竖轴与水平面垂直，所以由勾股定理，每对 U–V 的平方距离都是 <i>t</i> + (1 − <i>t</i>) = 1。</p><p class="w-note">两个 U 点之间的平方距离为 4<i>t</i>，经过任意一个 V 点绕行，平方距离之和为 1 + 1 = 2。因此 4<i>t</i> ≤ 2，即 <i>t</i> ≤ 1/2。类似地，任意两个 V 点之间的平方距离为 3(1 − <i>t</i>)，不能超过 2，所以 <i>t</i> ≥ 1/3。在这个区间内，其余三角不等式也都成立。</p>
+  </details>
+  <noscript>取 t = 1/3，六条边的平方距离和为 6，全部点对的平方距离和为 40/3，所以得到 6 ÷ (40/3) = 9/20 = 0.45，低于真实割的最优值 0.5。</noscript>
+</figure>
+<p>把滑块拉到左端，此时 <i>t</i> = 1/3。六对 U–V 的平方距离都是 1，两个 U 点之间的平方距离为 4/3，三个 V 点两两之间的平方距离都是 2。把这十个平方距离加起来，分母就是 6 + 4/3 + 3 × 2 = 40/3。</p>
+<div class="mathrow"><span>向量得分 =</span><span class="frac"><span>6</span><span>40/3</span></span><strong>= 9/20 = 0.45</strong></div>
+<p>这已经比所有真实分组的得分都低了。滑块只展示了一类向量，能否换一种放法，把得分再降一点？下面的证明说明，<strong>0.45 就是所有合法向量的最低分</strong>。</p>
+<details class="detail"><summary>为什么换一组向量也得不到比 0.45 更低的分数？</summary>
+<p><strong>先利用图的对称性。</strong> 交换两个 U 点的名字，或者任意交换三个 V 点的名字，图的边都不会变。把任意合法向量按这些方式重新编号，再对它们的内积矩阵取平均。平均后的矩阵仍然半正定，三角不等式仍然成立，分子和分母的值也都不变。</p>
+<p>这样一来，六对 U–V 的平方距离都相同。统一缩放，使它们都等于 1。记两个 U 点之间的平方距离为 <i>a</i>，任意两个 V 点之间的平方距离为 <i>b</i>。分子固定为 6，分母为 6 + <i>a</i> + 3<i>b</i>。要把得分降到最低，就要看分母最大能有多大。</p>
+<p><strong>分母受两个条件限制。</strong> 任意两个 V 点都能经一个 U 点相连，由三角不等式可得 <i>b</i> ≤ 2。再看两类点各自的重心。U 点到自身重心的平方距离的平均值是 <i>a</i>/4，V 点对应的平均值是 <i>b</i>/3。</p>
+<p>将每个向量写成“重心向量加上相对重心的偏移”，展开平方并取平均。由于同类点的偏移之和为零，U–V 的平均平方距离就等于 <i>a</i>/4 + <i>b</i>/3 加上两个重心之间的平方距离。最后一项非负，所以 <i>a</i>/4 + <i>b</i>/3 ≤ 1。</p>
+<p>由此得到 <i>a</i> ≤ 4 − 4<i>b</i>/3，代回分母可得 6 + <i>a</i> + 3<i>b</i> ≤ 10 + 5<i>b</i>/3 ≤ 40/3。任何合法向量的得分都至少是 6 ÷ (40/3) = 9/20。滑块左端的放法恰好达到这个下界，因此 GL = 9/20。</p></details>
+<h3>第三步　比较两个最优值</h3>
+<p>真实分组只允许 0 和 1 两种整数标签。只要 GL 大于 0，就可以用真实最优值除以松弛最优值。这个比值叫作<strong>整数性间隙</strong>。</p>
+<div class="mathrow"><span>整数性间隙 =</span><span class="frac"><span>真实最优值 OPT</span><span>松弛最优值 GL</span></span><span>=</span><span class="frac"><span>1/2</span><span>9/20</span></span><strong>= 10/9 ≈ 1.111</strong></div>
+<p>这张图上，真实分组的最低分比向量方案的最低分高约 11.1%。即使你继续调整甲乙两组，也不可能把真实分数降到 0.45。</p>
+<details class="detail"><summary>自测　已知一种分组得分为 0.80，GL 为 0.40，间隙一定是 2 吗？</summary>
+<p>还不能确定。0.80 只是一种分组的得分，可能还有更好的分法。目前只知道 0.40 ≤ OPT ≤ 0.80，所以间隙在 1 和 2 之间，包含两个端点。只有证明 0.80 是所有真实分组中的最低分，才能断定间隙等于 2。</p></details>
+</section>
+<section class="chapter" id="theorem">
+<span class="section-tag">04　手稿的主要结论</span>
+<h2>随着图的规模增大，间隙能增长多快？</h2>
+<p>五节点图的整数性间隙是 10/9。对于有 <i>n</i> 个点的图，手稿关心的是其中<strong>间隙最大的情形</strong>。随着 <i>n</i> 增大，真实分组的最低分究竟能达到松弛最优值的多少倍？</p>
+<p>在这份手稿之前，研究者已经知道，间隙可以超过任意给定的常数。仍然需要弄清楚的是，<strong>它能增长得多快</strong>。要回答这个问题，可以从两个方向入手。</p>
+<div class="compare">
+  <div><strong>给所有图找一个上界</strong><p>Arora、Rao 和 Vazirani 的结果表明，对任意满足条件的图，间隙都不会超过 <i>C</i>√(log <i>n</i>)。这里的 <i>C</i> 是与图的大小无关的常数。</p></div>
+  <div><strong>用具体构造给出下界</strong><p>只要找到一张间隙很大的图，就知道同等规模的图中，最大间隙至少达到了这个值。手稿构造了这样一系列图，而且它们的规模可以越来越大。</p></div>
+</div>
+<h3>怎样读定理 1.1</h3>
+<p>存在一个常数 <i>c</i> &gt; 0 和一系列顶点数趋于无穷的加权图。这些图的边权都非负，任意两个不同顶点之间的需求都等于 1，并且 GL &gt; 0。从这个序列中的某一项开始，后面的每张图都满足下式。</p>
+<div class="mathrow"><span class="frac"><span>OPT</span><span>GL</span></span><span>≥</span><span class="sym">c</span><span class="frac"><span>√(log <i>n</i>)</span><span>(log log <i>n</i>)³</span></span></div>
+<p>把这个下界和上面的上界放在一起看。它们都有 √(log <i>n</i>) 这一项。忽略常数后，两者相差一个 (log log <i>n</i>)³ 的因子。这就是手稿标题中“接近”的含义。</p>
+<details class="detail"><summary>分子和分母都在增大，为什么下界仍会无限增长？</summary>
+<p>这里的 log 表示自然对数。令 <i>y</i> = log log <i>n</i>，就能把右边随规模变化的部分写成 e<sup>y/2</sup>/<i>y</i>³。随着 <i>y</i> 增大，指数函数最终会比三次多项式增长得快得多，所以这个比值可以超过任意给定的常数。</p></details>
+<div class="note"><p><strong>能据此判断某个软件仓库的间隙吗？</strong> 不能。定理说明存在这样的图。对于具体的仓库，我们仍要单独计算或证明它的上下界。这个结论只描述 GL 松弛在最坏情况下的表现。其他算法能做到什么程度，需要另外研究。</p></div>
+</section>
+<section class="chapter" id="proof">
+<span class="section-tag">05　证明思路</span>
+<h2>不靠枚举，怎样给所有割找下界？</h2>
+<p>五个点只有 15 种不同的分法，十个点就有 511 种。面对规模不断增大的图，逐一枚举很快就行不通了。手稿利用所有割共有的性质，转而研究它们能表示哪些距离。</p>
+<ol class="proofsteps">
+  <li><strong>把分组写成 0、1 记录。</strong> 假设对同一张图做了三次划分。甲组记 0，乙组记 1。如果两个点的记录分别是 001 和 101，就说明只有第一次划分把它们分开了。逐位相减、取绝对值再相加，结果正好是 1。</li>
+  <li><strong>把许多次划分放在一起看。</strong> 把各个坐标之差的绝对值加起来，得到的就是曼哈顿距离，也叫 ℓ₁ 距离。给每次划分一个非负权重，就能计算两个点被分开的总权重。反过来，有限个点的 ℓ₁ 距离也能由一系列割的距离加权相加得到。因此，研究 ℓ₁ 距离就能同时约束许多不同的分法。</li>
+  <li><strong>构造两种距离难以吻合的例子。</strong> 作者在同一块高维区域上，沿多组方向做投影、取整，得到有限个顶点。概率方法帮助他们选出合适的方向。接着，他们给这些点安排向量并修正平方距离，让三角不等式成立，同时让点对的平均距离保持得足够大。</li>
+  <li><strong>证明平均距离必然变小。</strong> 现在尝试把这些点映到 ℓ₁ 空间，并规定每对点的新距离都不能超过原来的平方距离。手稿证明，无论怎样映射，所有点对的平均距离都会缩小到原来的一小部分。均匀需求下，目标函数的分母计算的是所有点对的距离之和。因此，证明少数点对的距离缩短还不够，必须控制平均值。</li>
+  <li><strong>把距离差异转回图上的得分差异。</strong> 构造中各点的概率权重原本可能不同。作者给不同的点安排不同数量的副本，用副本的占比近似原来的权重，再让每对不同副本的需求都等于 1。最后利用优化中的对偶关系选出一组非负边权，使所有真实划分的得分都远高于松弛最优值。</li>
+</ol>
+<details class="detail"><summary>一个坐标的距离，怎么写成许多次割的和？</summary>
+<p>在数轴上把点从小到大排列，在每两个相邻坐标之间切一刀，把两个坐标的差作为这次划分的权重。比如坐标是 2、3、5，两刀的权重分别是 1 和 2。两刀都把 2 和 5 分开，所以总权重为 1 + 2 = 3，恰好是 |5 − 2|。对每个坐标都这样做，再把结果加起来，就得到了 ℓ₁ 距离。</p></details>
+<div class="note"><p><strong>回到最初的分组问题。</strong> 十节点图说明，比较两种划分时，要把切断的边和分开的点对一起考虑。五节点图说明，即使是最好的真实分组，也可能达不到向量模型的最低分。手稿进一步证明，在特意构造的一系列大图上，两者的比值可以接近已知的增长上界。</p></div>
+<div class="refs" id="reading"><strong>手稿与参考资料</strong><p>想核对公式，可以先看手稿第 1 节的定义和定理 1.1。想了解构造方法，可以对照第 1.2 节和图 1 阅读。第 6 节解释了如何从几何构造得到整数性间隙的下界。</p><a href="https://github.com/openai/math/tree/main/preprints/Near-square-root-logarithmic-integrality-gaps-for-uniform-sparsest-cut-September-24-2026">OpenAI 手稿与源文件 ↗</a><a href="https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/preprints/Near-square-root-logarithmic-integrality-gaps-for-uniform-sparsest-cut-September-24-2026/build/source/main.tex#L207">手稿中的证明思路 ↗</a><a href="https://github.com/openai/math/blob/main/lean/docs/117.md">定理的适用范围 ↗</a><a href="https://doi.org/10.1145/1502793.1502794">ARV 上界原文 ↗</a></div>
+</section></main></div>
+<footer>均匀最稀疏割 · 交互数学讲义</footer>
+<script>
+(() => {
+  'use strict';
+  const vec = document.querySelector('#scw-vector');
+  const ns = 'http://www.w3.org/2000/svg';
+  const names = ['U₁','U₂','V₁','V₂','V₃'];
+  const svg = (parent, tag, attrs, label) => {
+    const el = document.createElementNS(ns,tag);
+    for (const [key,val] of Object.entries(attrs)) el.setAttribute(key,String(val));
+    if (label !== undefined) el.textContent = label;
+    parent.append(el);
+    return el;
+  };
+  const gcd = (a,b) => b ? gcd(b,a%b) : a;
+  const fraction = (a,b) => { const g = gcd(a,b); return b/g===1 ? String(a/g) : (a/g)+'/'+(b/g); };
+  const put = (root,key,val) => {root.querySelector('[data-'+key+']').textContent=val;};
+  const belongs = (mask,i) => Boolean(mask & (1<<i));
+// Both examples use unit edge weights. The denominator counts all cross-group pairs.
+    function cutExplorer(root,edges,initialMask) {
+    const buttons=[...root.querySelectorAll('[data-node]')];
+    const labels=buttons.map(btn=>btn.firstChild.textContent.trim());
+    const n=buttons.length, full=(1<<n)-1;
+    const pairList=root.querySelector('[data-pair-list]');
+    const group=root.querySelector('[data-lines]');
+    const lines=edges.map(([i,j])=>svg(group,'line',{
+      x1:buttons[i].style.left,y1:buttons[i].style.top,
+      x2:buttons[j].style.left,y2:buttons[j].style.top
+    }));
+    function measure(mask) {
+      const size=buttons.filter((_,i)=>belongs(mask,i)).length;
+      const cross=edges.filter(([i,j])=>belongs(mask,i)!==belongs(mask,j)).length;
+      return {mask,size,cross,demand:size*(n-size)};
+    }
+    // Hold the first vertex in group A to discard complementary duplicates.
+    const cuts=[];
+    for(let m=1;m<full;m+=2) cuts.push(measure(m));
+    const least=cuts.reduce((a,b)=>a.cross<=b.cross?a:b);
+    const better=(a,b)=>{
+      const delta=a.cross*b.demand-b.cross*a.demand;
+      return delta<0||(delta===0&&a.cross<=b.cross)?a:b;
+    };
+    const best=cuts.reduce(better);
+    const initial=initialMask??least.mask;
+    const sameCut=(a,b)=>a===b||a===(full^b);
+    const bestBtn=root.querySelector('[data-best]');
+    const minBtn=root.querySelector('[data-min]');
+    let mask=initial;
+    function showPairs(m) {
+      pairList.replaceChildren();
+      const cols=Math.max(m.size,n-m.size);
+      pairList.style.setProperty('--pair-columns',cols);
+      pairList.style.setProperty('--small-columns',cols===9?3:cols===8?4:cols);
+      const rowSide=m.size<=n-m.size;
+      labels.forEach((a,i)=>{
+        if(belongs(mask,i)!==rowSide)return;
+        labels.forEach((b,j)=>{
+          if(belongs(mask,j)===rowSide)return;
+          const linked=edges.some(([u,v])=>(u===i&&v===j)||(u===j&&v===i));
+          const item=document.createElement('span');
+          item.classList.toggle('linked',linked);
+          item.textContent=a+(linked?'—':' · ')+b;
+          item.title=linked?'有边，计入分子和分母':'无边，只计入分母';
+          item.setAttribute('aria-label',a+' 和 '+b+'，'+item.title);
+          pairList.append(item);
+        });
+      });
+      put(root,'pair-note','从甲、乙两组各选一个点，共有 '+m.demand+' 对。橙色标出的 '+m.cross+' 对有边，分子和分母都要算。其余 '+(m.demand-m.cross)+' 对没有边，只计入分母。');
+    }
+    function paint(next) {
+      if(!next||next===full){
+        put(root,'status','移动后这一组将为空。请先把另一个点移到这一组。');
+        return;
+      }
+      mask=next;
+      const m=measure(mask);
+      const score=fraction(m.cross,m.demand);
+      const optimal=m.cross*best.demand===best.cross*m.demand;
+      put(root,'edges',m.cross+' 条');
+      put(root,'pairs',m.size+' × '+(n-m.size)+' = '+m.demand+(pairList?'':' 对'));
+      if(pairList){
+        const decimal=(m.cross/m.demand).toFixed(3);
+        put(root,'score',score+((1000*m.cross)%m.demand?' ≈ ':' = ')+decimal);
+        put(root,'side-a','甲组 '+m.size+' 个点');
+        put(root,'side-b','乙组 '+(n-m.size)+' 个点');
+        minBtn.setAttribute('aria-pressed',String(sameCut(mask,least.mask)));
+        bestBtn.setAttribute('aria-pressed',String(optimal));
+        const message=sameCut(mask,least.mask)
+          ?'A 与其余 9 个点分开，但只有 A 和 B 相连，所以只切断 1 条边。'
+          :optimal?'切断 C—F 和 D—G。比单独分出 A 多切 1 条边，却多分开 16 对点。'
+          :'当前分开 '+m.demand+' 对点，切断 '+m.cross+' 条边。试试能否把稀疏度降到 '+fraction(best.cross,best.demand)+'。';
+        put(root,'status',message);
+        showPairs(m);
+      }else{
+        put(root,'score',score);
+        put(root,'status',optimal?'已达到最低分，'+m.cross+' / '+m.demand+' = '+score+'。':'当前得分为 '+m.cross+' / '+m.demand+'。');
+      }
+      buttons.forEach((btn,i)=>{
+        const inside=belongs(mask,i),side=inside?'甲':'乙',target=mask^(1<<i);
+        const locked=target===0||target===full;
+        const tag=btn.querySelector('small');
+        if(tag)tag.textContent=side;
+        btn.dataset.side=inside?'a':'b';
+        btn.setAttribute('aria-pressed',String(inside));
+        btn.setAttribute('aria-disabled',String(locked));
+        btn.setAttribute('aria-label',labels[i]+' 位于'+side+'组，'+(locked?'该组至少保留一个节点':'点击移入'+(inside?'乙':'甲')+'组'));
+      });
+      edges.forEach(([i,j],e)=>lines[e].setAttribute('class',belongs(mask,i)!==belongs(mask,j)?'w-edge cross':'w-edge'));
+    }
+    buttons.forEach((btn,i)=>btn.addEventListener('click',()=>paint(mask^(1<<i))));
+    bestBtn.addEventListener('click',()=>paint(best.size>n/2?full^best.mask:best.mask));
+    root.querySelector('[data-alternative]')?.addEventListener('click',()=>paint(0b00101));
+    if(minBtn)minBtn.addEventListener('click',()=>paint(least.mask));
+    root.querySelector('[data-reset]')?.addEventListener('click',()=>paint(initial));
+    if(pairList){
+      const body=root.querySelector('[data-by-size]');
+      for(let size=1;size<=n/2;size++){
+        const subset=cuts.filter(m=>Math.min(m.size,n-m.size)===size);
+        const winner=subset.reduce(better);
+        const row=body.insertRow();
+        if(winner.cross*best.demand===best.cross*winner.demand)row.className='optimal';
+        for(const text of [size+' + '+(n-size),subset.length,winner.cross,fraction(winner.cross,winner.demand)]){
+          row.insertCell().textContent=text;
+        }
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='w-try';btn.textContent='查看';
+        btn.setAttribute('aria-label','查看 '+size+' 和 '+(n-size)+' 个点的最优分组');
+        btn.addEventListener('click',()=>paint(winner.mask));
+        row.insertCell().append(btn);
+      }
+      for(const [btn,m] of [[minBtn,least],[bestBtn,best]]){
+        btn.querySelector('.cut-value').textContent='φ = '+m.cross+'/'+m.demand;
+      }
+    }else{
+      const tally=new Map();
+      for(const {cross,demand} of cuts){
+        const key=fraction(cross,demand);
+        const item=tally.get(key)||{s:cross/demand,n:0};
+        item.n++;tally.set(key,item);
+      }
+      for(const [label,item] of [...tally.entries()].sort((a,b)=>a[1].s-b[1].s)){
+        const row=root.querySelector('[data-tally]').insertRow();
+        row.insertCell().textContent=label;row.insertCell().textContent=item.n;
+      }
+    }
+    paint(initial);
+  }
+  cutExplorer(document.querySelector('#scw-cut'),[
+    [0,1],[1,2],[1,3],[1,4],[2,4],[3,4],
+    [2,5],[3,6],
+    [5,6],[5,7],[6,7],[5,8],[6,9],[7,8],[7,9],[8,9]
+  ]);
+  cutExplorer(document.querySelector('#scw-five'),[[0,2],[0,3],[0,4],[1,2],[1,3],[1,4]],0b00011);
+  const scene=vec.querySelector('[data-scene]');
+  const slider=vec.querySelector('input');
+  const project=([x,y,z])=>[160+104*x,94+42*y-96*z];
+  function paintVectors(){
+    const k=Number(slider.value),t=k/72, r=Math.sqrt(1-t);
+    const P=[[0,0,Math.sqrt(t)],[0,0,-Math.sqrt(t)],...Array.from({length:3},(_,i)=>{
+      const angle=-Math.PI/2+.20+i*2*Math.PI/3;return [r*Math.cos(angle),r*Math.sin(angle),0];
+    })].map(project);
+    scene.replaceChildren();
+    const poly=(points,attrs)=>svg(scene,'polygon',{points:points.map(x=>x.join(',')).join(' '),...attrs});
+    const line=(a,b,attrs)=>svg(scene,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...attrs});
+    const O=project([0,0,0]);
+    poly([[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]].map(project),{fill:'#dcece5',stroke:'#bdcfc4','stroke-width':1});
+    poly(P.slice(2),{fill:'#c0ded2',stroke:'#337269','stroke-width':1.6});
+    P.slice(2).forEach(q=>line(O,q,{stroke:'#65958a','stroke-dasharray':'3 3'}));
+    line(project([0,0,-.85]),project([0,0,.85]),{stroke:'#946a52','stroke-width':1,'stroke-dasharray':'3 3'});
+    [0,1].forEach(i=>line(O,P[i],{stroke:'#a94c36','stroke-width':2}));
+    svg(scene,'circle',{cx:O[0],cy:O[1],r:3,fill:'#172f37'});svg(scene,'text',{x:O[0]+6,y:O[1]+13,'data-o':''},'O');
+    const offsets=[[7,-5],[7,15],[4,-8],[9,6],[-24,10]];
+    P.forEach(([x,y],i)=>{
+      svg(scene,'circle',{cx:x,cy:y,r:5.4,fill:i<2?'#ad4d32':'#006e68',stroke:'#fff','stroke-width':1.6});
+      svg(scene,'text',{x:x+offsets[i][0],y:y+offsets[i][1]},names[i]);
+    });
+    const p=fraction(k,72), den=1080-5*k;
+    put(vec,'param',p);slider.setAttribute('aria-valuetext','t 等于 '+p);
+    put(vec,'u',fraction(4*k,72));put(vec,'v',fraction(3*(72-k),72));
+    put(vec,'sum',fraction(den,72));put(vec,'result',(432/den).toFixed(3));
+    put(vec,'vstatus','分子始终是 6。'+(k===24?'此时分母最大，得分最低，等于 9/20。':'继续向左拖动，看看得分能降到多少。'));
+  }
+  slider.addEventListener('input',paintVectors);paintVectors();
+})();
+</script>
+</body></html>

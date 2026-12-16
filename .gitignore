@@ -1,0 +1,21 @@
+# Local environment and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local notes, temporary files and generated reports
+README.local.md
+~$*
+.DS_Store
+Thumbs.db
+*.log
+CutScope-*-analysis.json
+CutScope-*-groups.csv
+CutScope-*-dependencies.csv

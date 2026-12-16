@@ -1,0 +1,91 @@
+{
+  "repo": "dpranke/pyjson5",
+  "sha": "1b6c1e129e8281b2a703c77b31f89a0cf470f39e",
+  "scope": "json5",
+  "nodes": [
+    "json5/__init__.py",
+    "json5/__main__.py",
+    "json5/arg_parser.py",
+    "json5/host.py",
+    "json5/lib.py",
+    "json5/parser.py",
+    "json5/tool.py",
+    "json5/version.py"
+  ],
+  "edges": [
+    {
+      "source": "json5/__init__.py",
+      "target": "json5/lib.py",
+      "lines": [
+        17
+      ]
+    },
+    {
+      "source": "json5/__init__.py",
+      "target": "json5/version.py",
+      "lines": [
+        18
+      ]
+    },
+    {
+      "source": "json5/__main__.py",
+      "target": "json5/tool.py",
+      "lines": [
+        17
+      ]
+    },
+    {
+      "source": "json5/lib.py",
+      "target": "json5/parser.py",
+      "lines": [
+        30
+      ]
+    },
+    {
+      "source": "json5/tool.py",
+      "target": "json5/arg_parser.py",
+      "lines": [
+        31
+      ]
+    },
+    {
+      "source": "json5/tool.py",
+      "target": "json5/host.py",
+      "lines": [
+        33
+      ]
+    },
+    {
+      "source": "json5/tool.py",
+      "target": "json5/lib.py",
+      "lines": [
+        32
+      ]
+    },
+    {
+      "source": "json5/tool.py",
+      "target": "json5/version.py",
+      "lines": [
+        34
+      ]
+    }
+  ],
+  "excerpts": {
+    "json5/__init__.py": {
+      "17": "from .lib import load, loads, dump, dumps",
+      "18": "from .version import __version__, VERSION"
+    },
+    "json5/__main__.py": {
+      "17": "from .tool import main  # pragma: no cover"
+    },
+    "json5/lib.py": {
+      "30": "from .parser import Parser"
+    },
+    "json5/tool.py": {
+      "31": "from . import arg_parser",
+      "32": "from . import lib",
+      "33": "from .host import Host",
+      "34": "from .version import __version__"
+    }
+  }
+}

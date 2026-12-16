@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087c68">
+  <link rel="icon" href="data:,">
+  <title>CutScope · 仓库模块划分分析器</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap topbar">
+    <a class="brand" href="/" aria-label="CutScope 首页"><span class="brand-mark" data-icon="Waypoints"></span>CutScope</a>
+    <nav aria-label="主导航">
+      <a href="#workspace" class="current" id="home"><i data-icon="LayoutDashboard"></i>分析工作台</a>
+      <button id="history"><i data-icon="History"></i>分析历史</button>
+      <a href="/guide" target="_blank" rel="noopener"><i data-icon="BookOpen"></i>数学原理<i data-icon="ArrowUpRight"></i></a>
+    </nav>
+    <button class="quiet help" id="help"><i data-icon="CircleHelp"></i><span>使用说明</span></button>
+  </div>
+</header>
+<main class="wrap" id="workspace">
+  <div id="loadError" class="notice" hidden role="alert"></div>
+  <section class="intro">
+    <div class="repo-info">
+      <div class="headline">
+        <span id="provider" aria-hidden="true"><i data-icon="FolderGit2"></i></span>
+        <h1 id="repository">仓库模块划分分析器</h1>
+        <span class="tag snapshot" id="sourceTag" hidden></span>
+      </div>
+      <div id="meta" class="meta"></div>
+    </div>
+    <div class="main-buttons">
+      <button class="btn secondary" id="demos"><i data-icon="Database"></i>演示项目</button>
+      <button class="btn secondary" id="export" disabled><i data-icon="Download"></i>导出结果</button>
+      <button class="btn primary" id="new"><i data-icon="Plus"></i>新建分析</button>
+    </div>
+  </section>
+  <div id="loader" class="loader" role="status"><i data-icon="LoaderCircle"></i>正在读取分析数据…</div>
+  <div id="report" hidden>
+    <section id="stats" class="panel stats" aria-label="划分指标" aria-live="polite"></section>
+    <div id="context" class="notice" hidden></div>
+    <div class="workspace-row">
+      <section id="diagram" class="panel diagram">
+        <div class="panel-head">
+          <h2>文件依赖图 <span id="schemeName" class="solution-name"></span></h2>
+          <div class="graph-actions">
+            <label class="switch"><input type="checkbox" id="crossOnly"><span></span>仅跨组</label>
+            <button class="icon-btn" id="expand" title="放大依赖图" aria-label="放大依赖图"><i data-icon="Maximize2"></i></button>
+          </div>
+        </div>
+        <div id="scene">
+          <div id="legend"><span><b class="circle a"></b>A 组</span><span><b class="circle b"></b>B 组</span><span><b class="dashed"></b>跨组依赖</span></div>
+          <div id="canvas" tabindex="0" role="group" aria-label="文件依赖图。点击文件查看依赖，拖动可调整布局。"></div>
+          <p id="graphMessage" hidden></p>
+          <div class="zoom-tools">
+            <button id="minus" aria-label="缩小" title="缩小"><i data-icon="Minus"></i></button>
+            <button id="zoom" title="还原缩放">100%</button>
+            <button id="plus" aria-label="放大" title="放大"><i data-icon="Plus"></i></button>
+            <button id="fit" aria-label="恢复布局" title="恢复布局"><i data-icon="Scan"></i></button>
+          </div>
+          <div class="graph-help"><i data-icon="MousePointer2"></i>点击节点查看依赖，拖动调整位置</div>
+        </div>
+      </section>
+      <aside id="inspector" class="panel inspector">
+        <div id="groupView">
+          <div class="panel-head">
+            <h2>模块分组</h2>
+            <button id="undo" class="text-btn" hidden><i data-icon="RotateCcw"></i>恢复推荐</button>
+            <span id="solved" class="tag exact"></span>
+          </div>
+          <div class="group-controls">
+            <div class="search"><i data-icon="Search"></i><input type="search" id="fileFilter" placeholder="搜索文件…" autocomplete="off" aria-label="搜索文件"></div>
+          </div>
+          <div id="groups"></div>
+        </div>
+        <div id="fileView" hidden></div>
+      </aside>
+    </div>
+    <section class="panel evidence">
+      <div class="tabs" id="tabs" aria-label="分析内容">
+        <button class="active" data-tab="edges">依赖明细</button>
+        <button data-tab="compare">方案对比</button>
+        <button data-tab="proof">最优性验证</button>
+        <button data-tab="method">分析方法<span id="warningCount" hidden></span></button>
+      </div>
+      <div id="edges" class="tab-body">
+        <div class="table-controls">
+          <div class="segmented" id="filters">
+            <button data-filter="cross" class="active">跨组依赖 <span id="nCross"></span></button>
+            <button data-filter="all">全部依赖 <span id="nAll"></span></button>
+          </div>
+          <div class="search"><i data-icon="Search"></i><input type="search" id="edgeFilter" placeholder="搜索依赖路径…" aria-label="搜索依赖路径"></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>导入文件</th><th class="arrow-col"></th><th>被导入文件</th><th>依赖类型</th><th>源码行</th></tr></thead>
+          <tbody id="edgeRows"></tbody>
+        </table></div>
+        <p class="empty" id="noEdges" hidden></p>
+        <div id="pagination" hidden></div>
+      </div>
+      <div id="compare" class="tab-body" hidden></div>
+      <div id="proof" class="tab-body" hidden></div>
+      <div id="method" class="tab-body" hidden></div>
+    </section>
+    <footer><span>CutScope · Python 静态依赖分析</span><span>均匀最稀疏割</span></footer>
+  </div>
+</main>
+<dialog id="createDialog">
+  <header class="dialog-head"><h2>新建分析</h2><button data-dismiss class="icon-btn" aria-label="关闭"><i data-icon="X"></i></button></header>
+  <form id="form">
+    <div class="segmented wide" id="sources">
+      <button type="button" data-kind="demo"><i data-icon="Database"></i>演示项目</button>
+      <button type="button" data-kind="github" class="active"><i data-icon="GitBranch"></i>GitHub 仓库</button>
+      <button type="button" data-kind="local"><i data-icon="FolderOpen"></i>本地文件夹</button>
+    </div>
+    <div id="demoFields" hidden>
+      <div id="demoOptions"></div>
+      <p class="sub">默认载入 pyjson5。若缺少本地仓库，将使用它的离线快照。要展示导入过程，切换到“本地文件夹”，选择对应的仓库根目录。</p>
+    </div>
+    <div id="gitFields">
+      <label class="field" for="url">公开 GitHub 仓库</label>
+      <input type="text" id="url" autocomplete="off" spellcheck="false" required placeholder="https://github.com/owner/repo">
+      <label class="field" for="revision">指定提交 <span>可选，留空读取默认分支</span></label>
+      <input type="text" id="revision" spellcheck="false" placeholder="完整的 40 位提交 SHA">
+    </div>
+    <div id="localFields" hidden>
+      <label class="field" for="folder">项目根目录</label>
+      <input type="file" id="folder" multiple webkitdirectory directory>
+      <p class="sub" id="folderNote">仅在本机解析 .py 文件，跳过虚拟环境和构建产物。</p>
+    </div>
+    <div id="analysisOptions">
+      <label class="field" for="scope">项目内目录 <span>可选，留空分析整个项目</span></label>
+      <input type="text" id="scope" spellcheck="false" placeholder="例如 json5">
+      <label class="check"><input type="checkbox" id="largest">只分析最大连通分量</label>
+    </div>
+    <div id="formError" class="notice error" role="alert" hidden></div>
+    <p id="progress" role="status" hidden></p>
+    <div class="bottom-actions" id="submitActions">
+      <button class="text-btn" id="example" type="button"><i data-icon="Database"></i>载入默认项目</button>
+      <button type="submit" class="btn primary" id="run">读取仓库并推荐划分<i data-icon="ArrowRight"></i></button>
+    </div>
+  </form>
+</dialog>
+<dialog id="aux">
+  <header class="dialog-head"><h2 id="auxTitle"></h2><button data-dismiss class="icon-btn" aria-label="关闭"><i data-icon="X"></i></button></header>
+  <div id="auxContent"></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body></html>

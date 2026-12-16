@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把一张图分为两组 项目展示 · Near-square-root logarithmic integrality gaps for uniform sparsest cut（均匀最稀疏割中接近对数平方根量级的整数性间隙）</title>
+<meta name="description" content="用十个文件比较最小割与均匀最稀疏割，理解半正定松弛和整数性间隙。">
+<link rel="icon" href="data:,">
+<style>
+/* 单文件课程展示，页面主体使用本机中文字体。 */
+:root{
+  color-scheme:light;
+  --paper:#faf9f4;--ink:#162e34;--sub:#4b6265;--teal:#006c64;--rust:#a04028;
+  --rule:#c3d3cf;--soft:#eaf3ed;--bar:64px;
+  --serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 22px)}
+body{margin:0;font:17px/1.88 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-wrap:break-word}
+button,input{font:inherit}button{cursor:pointer}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.38;text-wrap:balance}
+p{text-wrap:pretty}
+p+p,p+table,table+p{margin-top:1em}
+strong{font-weight:700}
+.wrap{width:min(1260px,91%);margin-inline:auto}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--rule)}
+.mast{min-height:var(--bar);display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.mast a{text-decoration:none;font-size:.89rem;color:var(--sub)}
+.mast .brand{display:inline-flex;align-items:center;color:var(--ink);font:700 1.25rem/1.25 Arial,sans-serif;letter-spacing:-.03em}
+.brand svg{margin-right:8px;color:var(--teal)}
+.brand span{margin-left:14px;padding-left:14px;border-left:1px solid var(--rule);font:500 .86rem/1.3 "Microsoft YaHei",sans-serif;letter-spacing:.07em;color:var(--sub)}
+.mast nav{display:flex;gap:clamp(16px,2.6vw,40px);align-items:center}
+.mast nav a{padding:6px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.mast nav a[aria-current],.mast nav a:hover,.mast .guide-link{color:var(--teal)}
+.mast nav a[aria-current],.mast nav a:hover{border-bottom-color:var(--teal)}
+.mast .guide-link{font-weight:600}.mast .guide-link:hover{text-decoration:underline}
+.title{display:flex;justify-content:space-between;align-items:center;gap:5%;padding:clamp(34px,4.3vw,66px) 0 34px;border-bottom:2px solid var(--ink)}
+.title h1{font:800 clamp(44px,5.1vw,74px)/1.16 var(--serif);letter-spacing:-.045em;white-space:nowrap}
+.display-heading{min-width:0}
+.paper-name{margin-top:1em;line-height:1.6;font-size:clamp(15px,1.15vw,17px);color:var(--sub);text-wrap:balance}
+.paper-name span{display:block}
+.paper-name [lang=en]{font:italic 1.13em/1.5 Georgia,serif;color:var(--teal)}
+.paper-name [lang=zh-CN]{margin:.18em 0 0 -.5em}
+.title p{max-width:33em;font-size:clamp(16px,1.28vw,19px);line-height:1.8;color:#354f52}
+.keep{white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);column-gap:clamp(32px,4.8vw,74px);align-items:start}
+.split>*{min-width:0}
+.opening{padding:38px 0 50px;row-gap:38px;grid-template-areas:"intro diagram" "score diagram"}
+#background{grid-area:intro}
+#sparsity{grid-area:score;padding-top:32px;border-top:1px solid var(--rule)}
+section h2{display:flex;gap:12px;align-items:baseline;font-weight:700;font-size:clamp(23px,2.06vw,30px);letter-spacing:-.035em;margin-bottom:20px}
+.num{flex:none;font:italic 1.02em/1 Georgia,serif;color:var(--teal);font-variant-numeric:lining-nums;letter-spacing:-.025em}
+.text-table{width:100%;border-collapse:collapse;line-height:1.6;font-size:.912em;text-align:left;font-variant-numeric:tabular-nums}
+.text-table th,.text-table td{padding:.57em .45em;border-bottom:1px solid var(--rule)}
+.text-table th{text-align:inherit;font-weight:600}
+.text-table thead th{background:#e8f0eb;color:#345759;font-weight:600}
+.text-table strong{color:var(--teal)}
+.comparison td,.comparison thead th:not(:first-child){text-align:right}
+.formula,.equation{display:flex;align-items:center;justify-content:center;gap:.8em;font-variant-numeric:lining-nums tabular-nums;line-height:1.55}
+.formula,.equation{padding:18px 8px;margin:1.2em 0;background:var(--soft);font-size:1.05em;color:var(--teal);font-weight:600}
+.fraction{display:inline-flex;flex-direction:column;text-align:center}
+.fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 .3em .21em}
+.fraction>span+span{padding:.18em .3em 0}
+.aside{padding-left:16px;color:#2e5553;border-left:3px solid var(--teal);font-size:.93em}
+.block{padding:46px 0 54px;border-top:1.5px solid var(--ink)}
+.equation span{font:600 1.22em/1.6 Georgia,serif}
+.equation sup{font-size:.67em}
+.growth-demo{background:#fffefa;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.size-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 1.6em;padding:20px 28px;background:var(--soft)}
+.size-control label{grid-row:1/3;line-height:1.45;white-space:nowrap;font-weight:600}
+.size-control output{display:block;font:600 2em/1.13 Georgia,serif;color:var(--teal);font-variant-numeric:lining-nums;text-align:center}
+.size-control input{accent-color:var(--teal);margin:0;width:100%;height:30px;cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;font:14px/1.4 Arial,sans-serif;color:var(--sub)}
+.size-control p{grid-column:1/-1;font-size:.93em;padding-top:9px}
+#cut-count{font:700 1.33em/1.3 Georgia,serif;color:var(--teal);font-variant-numeric:lining-nums tabular-nums}
+.growth-table{width:calc(100% - 3em);margin:12px 1.5em 18px}
+.growth-table thead th{background:none;color:var(--sub)}
+.growth-table tr>:not(:first-child){text-align:right}
+.growth-table tbody tr:last-child>*{border-bottom:none}
+.growth-table tr.picked{color:var(--teal);font-weight:700;background:#edf5ef}
+#gap .split{margin:1.45em 0 1.65em}
+#gap h3{font-size:1.16em;margin-bottom:.7em}
+#gap .formula{margin:1em 0;padding:11px 8px;font:600 1.18em/1.4 Georgia,serif}
+#gap sub{font-size:.7em;line-height:0}
+#gap .text-table th,#gap .text-table td{padding:.38em .6em}
+#gap .text-table tr>:last-child{text-align:center}
+#gap .motivation{padding-top:1.5em;border-top:1px solid var(--rule)}
+#gap .question{font:700 clamp(20px,1.65vw,26px)/1.65 var(--serif);color:var(--teal);text-wrap:pretty}
+@media(min-width:1001px){#gap .split{grid-template-columns:1fr 1fr}}
+footer{display:flex;gap:1em;justify-content:space-between;border-top:1px solid var(--rule);padding:25px 0 36px;font-size:.89rem}
+footer strong{margin-right:16px}
+footer .up{white-space:nowrap}footer [lang=en]{font:italic 1.1em/1.55 Georgia,serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.scw{--w-ink:#172f37;--w-teal:#006e68;--w-rust:#a94026;--w-border:#c4d5cf;--w-soft:#eef4f0;color:var(--w-ink);margin:1.25rem 0;line-height:1.55;font-family:inherit}
+.scw .w-lead,.scw .w-note,.scw .w-caption{margin:0}.scw .w-lead{font-size:.97rem}.scw .w-note,.scw .w-caption{color:#415c60;font-size:.88rem}
+.scw .w-chart{position:relative;width:100%;height:180px;margin:auto;max-width:370px}
+.scw .w-chart svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.scw .w-edge{stroke:#839997;stroke-width:1.5}.scw .w-edge.cross{stroke:var(--w-rust);stroke-width:2;stroke-dasharray:5 3}
+.scw .w-node{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:38px;min-width:59px;padding:.22rem .42rem;border:1.5px solid var(--w-teal);border-radius:8px;background:#fffefb;color:var(--w-teal);font:inherit;font-size:1rem;font-weight:700;cursor:pointer;line-height:1.15}
+.scw .w-node[data-side=b]{background:#eaf0f6;border-color:#3c5b78;color:#263f58}
+.scw button:focus-visible,.scw summary:focus-visible{outline:3px solid #c65e29;outline-offset:3px}
+.scw .w-try{appearance:none;font:inherit;font-size:.9rem;font-weight:600;padding:.42rem .7rem;border-radius:6px;border:1px solid var(--w-teal);color:var(--w-teal);background:#fffefb;cursor:pointer}
+.scw .w-try:hover,.scw .w-node:hover{box-shadow:0 0 0 2px #a8cfc6}
+.scw details{margin-top:.6rem;border-top:1px solid var(--w-border);padding-top:.45rem}
+.scw summary{cursor:pointer;font-size:.93rem;color:var(--w-teal);font-weight:650}
+.scw .w-tab{width:100%;font-size:.91rem;margin:.4rem 0;border-collapse:collapse}
+.scw .w-tab th,.scw .w-tab td{text-align:left;border-bottom:1px solid var(--w-border);padding:.27rem .35rem}
+.scw .w-status{font-size:.86rem;color:#415c60;min-height:1.3em;line-height:1.35;margin:0}
+.cut-lab{border:1px solid var(--w-border);border-radius:12px;background:#fffef9;overflow:hidden}
+.cut-choices{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--w-border)}
+.cut-choice{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:12px 18px;background:transparent;border:0;color:var(--w-ink);text-align:left;cursor:pointer;line-height:1.5}
+.cut-choice+.cut-choice{border-left:1px solid var(--w-border)}
+.cut-choice:hover{background:var(--w-soft)}
+.cut-choice[aria-pressed=true]{background:var(--w-teal);color:white}
+.cut-choice:focus-visible{outline-offset:-4px!important}
+.cut-choice b{font-size:1.02rem}.cut-choice small{display:block;font-size:.85rem;opacity:.92}
+.cut-choice .cut-value{white-space:nowrap;font:600 1.36rem/1.2 Georgia,serif;font-variant-numeric:lining-nums}
+.cut-drawing{background:var(--w-soft);padding:18px 22px 12px}
+.cut-legend,.cut-legend span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.cut-legend{font-size:.86rem;gap:7px 22px;color:#334e52}
+.cut-legend span:before{content:"";display:inline-block;border-radius:50%;width:11px;height:11px;border:2px solid var(--w-teal);background:var(--w-teal)}
+.cut-legend span:nth-child(2):before{background:#f1f6fc;border-color:#426584}
+.cut-legend span:nth-child(3):before{height:0;width:21px;border:none;border-radius:0;border-top:2px dashed var(--w-rust);background:none}
+.cut-drawing .w-chart{height:clamp(166px,23vw,202px);margin:0 25px 8px;max-width:none;width:auto}
+.cut-drawing .w-chart svg{overflow:visible}
+.cut-drawing .w-edge{stroke:#819a9a;stroke-width:2}
+.cut-drawing .w-edge.cross{stroke-width:3;stroke-dasharray:7 4}
+.cut-drawing .w-node{width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:1.07rem;font-weight:650;border-width:2px;background:var(--w-teal);color:white}
+.cut-drawing .w-node[data-side=b]{border-color:#426584;color:#233f5a;background:#f1f6fc}
+.cut-drawing .w-node[aria-disabled=true]{cursor:not-allowed}
+.cut-readout{display:grid;grid-template-columns:1fr auto 1.55fr auto 1.7fr;align-items:center;text-align:center;padding:15px 10px 10px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cut-readout span{font-size:.86rem;color:var(--sub)}
+.cut-readout b{font-weight:600;display:block;font-size:1.21rem;color:var(--ink)}
+.cut-readout span:first-child b{color:var(--w-rust)}
+.cut-readout span:last-child b{color:var(--w-teal)}
+.cut-readout i{font:1.4rem Georgia,serif;color:#738984}
+.cut-lab .w-status{font-size:.95rem;line-height:1.6;color:#243f43;padding:0 18px 14px;text-align:center}
+.cut-lab details{padding:10px 18px;margin:0}
+.cut-lab .w-note{margin-top:.5rem}
+.cut-pair-grid{display:grid;grid-template-columns:repeat(var(--pair-columns),1fr);gap:5px;margin:.7rem 0 .3rem}
+.cut-pair-grid span{display:block;text-align:center;background:#eef2ef;border-radius:4px;font-size:.86rem;color:#3c565d;padding:3px}
+.cut-pair-grid .linked{background:#fce6d8;color:#92371e;font-weight:700}
+.cut-lab .w-tab{font-variant-numeric:tabular-nums}
+.cut-lab tr.optimal{background:#e5f2e9;color:#025d55;font-weight:700}
+.cut-lab .w-tab button{padding:.18em .54em;font-size:inherit}
+@media(max-width:600px){
+  .cut-choice{display:block;padding:9px 10px}
+  .cut-pair-grid{grid-template-columns:repeat(var(--small-columns),1fr);gap:3px}
+  .cut-pair-grid span{padding:3px 0;font-size:.8rem}.cut-choice b{font-size:.92rem}
+  .cut-choice small{font-size:.78rem}.cut-choice .cut-value{font-size:1.1rem}
+  .cut-drawing{padding:6px 10px 12px}.cut-drawing .w-chart{margin:0 19px}
+  .cut-drawing .w-node{width:34px;height:34px;font-size:.92rem}
+  .cut-legend{gap:4px 10px;font-size:.77rem}
+  .cut-readout{padding:12px 4px 8px;grid-template-columns:1fr auto 1.45fr auto 1.65fr}
+  .cut-readout span,.cut-lab .w-tab{font-size:.8rem}.cut-readout b{font-size:clamp(.81rem,3.65vw,1rem)}
+  .cut-readout i{font-size:1.04rem}
+  .cut-lab .w-status{font-size:.89rem;text-align:left;padding:0 12px 12px}
+  .cut-lab details{padding:10px 12px}
+  .cut-lab .w-tab th,.cut-lab .w-tab td{padding:.35em .14em}
+}
+
+.opening #scw-cut{grid-area:diagram;position:sticky;top:calc(var(--bar) + 20px);margin:0;align-self:start}
+#scw-cut figcaption{display:flex;justify-content:space-between;align-items:center;gap:.5em;margin-bottom:.45rem}
+#scw-cut figcaption strong{font-size:1.22em}
+#scw-cut figcaption span{color:var(--teal);font-weight:600;font-size:.85rem;letter-spacing:.11em}
+#scw-cut .w-lead{color:var(--sub);font-size:.91em}
+.cut-lab{margin-top:1rem}.cut-lab .w-tab button{min-height:31px}
+.cut-drawing{background-color:#eef4f0;background-image:radial-gradient(#cbdcd78a .8px,transparent 1px);background-size:16px 16px}
+.cut-lab .cut-choice[aria-pressed=true]:focus-visible{outline-color:#fed7ab!important}
+.cut-drawing .w-node:focus-visible{z-index:2}
+@media(min-width:1001px) and (max-height:850px){
+  #scw-cut .cut-drawing .w-chart{height:164px}
+  #scw-cut .cut-lab .w-status{font-size:.86rem}
+  #scw-cut .cut-lab details{padding:8px 16px}
+}
+@media(min-width:1001px) and (min-height:720px){
+  #scw-cut:has(details[open]){max-height:calc(100svh - var(--bar) - 34px);overflow-y:auto;overscroll-behavior:auto;scrollbar-color:var(--rule) var(--paper);scrollbar-width:thin}
+}
+@media(max-height:719px){.opening #scw-cut{position:static}}
+@media(max-width:1100px){body{font-size:16px}.text-table{font-size:.92rem}}
+@media(max-width:1000px){
+  .wrap{width:min(91%,800px)}.mast{width:94%}
+  .mast nav{gap:18px}.mast .brand span{display:none}
+  .wide-break{display:none}.title p{text-wrap:balance}
+  .title{display:block;padding:36px 0 24px}.title p{max-width:none;margin-top:10px}
+  .title h1{font-size:clamp(30px,8.5vw,60px)}
+  .split{grid-template-columns:minmax(0,1fr);row-gap:26px}
+  .opening{grid-template-areas:"intro" "diagram" "score";padding:28px 0 32px}
+  .opening #scw-cut{position:static}
+  #sparsity{padding-top:28px}
+  .block{padding:30px 0 36px}
+}
+@media(max-width:760px){
+  :root{--bar:92px}
+  .mast{display:grid;grid-template-columns:1fr auto;gap:0;width:91%;padding:8px 0 2px}
+  .mast .brand{font-size:1.07rem}.brand svg{width:28px}
+  .mast a{font-size:.82rem}
+  .mast nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:.25em}
+  .title{padding:25px 0 20px}.title h1{font-size:clamp(30px,10.1vw,55px)}
+  section h2{margin-bottom:14px;gap:9px;font-size:clamp(21px,5vw,25px)}
+  footer{flex-wrap:wrap}
+}
+@media(max-width:520px){
+  .wrap,.mast{width:92%}
+  .text-table{font-size:clamp(12px,3.55vw,15px)}
+  .text-table th,.text-table td{padding:.63em .25em}
+  .formula,.equation{font-size:.95em;padding:14px 4px}
+  .cut-lab .w-tab button{min-height:29px}
+  .size-control{padding:16px;column-gap:1em}
+  .growth-table{margin:8px 10px 10px;width:calc(100% - 20px);font-size:clamp(12px,3.5vw,15px)}
+  .growth-table tr>*{white-space:nowrap}
+  #scw-cut figcaption strong{font-size:1.08em}
+  #scw-cut figcaption span{font-size:.8rem}
+  footer strong{display:block}
+}
+@media print{
+  body{font-size:11pt;background:white}.wrap{width:100%}
+  .topbar{position:static}.mast .brand span{display:block}.mast nav,.guide-link,.up,.range-labels,.size-control input,.scw details{display:none}
+  .opening #scw-cut{position:static;max-height:none;overflow:visible}
+  .opening,.split{display:block}
+  .title{padding:12pt 0}.title h1{font-size:32pt}
+  .scw,.size-control,.cut-drawing,.growth-demo{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  figure,table,.formula,.growth-demo{break-inside:avoid}
+  .block,#sparsity{padding:14pt 0}.opening #scw-cut{margin:16pt 0}
+  #scw-cut .w-chart{height:145px}h2,h3{break-after:avoid}
+}
+</style>
+<noscript><style>.cut-lab,.size-control{display:none}</style></noscript>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap mast">
+    <a class="brand" href="#top" aria-label="CutScope 项目展示，回到页首">
+      <svg width="35" height="28" viewBox="0 0 35 28" aria-hidden="true">
+        <path d="M5 14 13 5 13 23Z M22 5 30 14 22 23Z" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M13 5H22M13 23H22" fill="none" stroke="#bd502e" stroke-dasharray="2 2" stroke-width="2"/>
+        <g fill="currentColor"><circle cx="5" cy="14" r="3.4"/><circle cx="13" cy="5" r="3.4"/><circle cx="13" cy="23" r="3.4"/><circle cx="22" cy="5" r="3.4"/><circle cx="30" cy="14" r="3.4"/><circle cx="22" cy="23" r="3.4"/></g>
+      </svg>CutScope <span>项目展示</span>
+    </a>
+    <nav aria-label="内容目录">
+      <a href="#background">问题背景</a>
+      <a href="#sparsity">均匀最稀疏割</a>
+      <a href="#growth">求解难点</a>
+      <a href="#gap">手稿问题</a>
+    </nav>
+    <a href="math-guide.html" class="guide-link" target="_blank" rel="noopener">阅读原版导读 <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="title">
+    <div class="display-heading">
+      <h1>把一张图分为两组</h1>
+      <div class="paper-name">
+        <span lang="en">Near-square-root logarithmic integrality gaps for uniform sparsest cut</span>
+        <span lang="zh-CN">《均匀最稀疏割中接近对数平方根量级的整数性间隙》</span>
+      </div>
+    </div>
+    <p>十个文件，怎样拆分更合适？<br class="wide-break">放宽分组限制后，理想分数能比真实分组的最低分低多少？</p>
+  </div>
+  <div class="opening split">
+    <section id="background">
+      <h2><span class="num">01</span>为什么要给一张图分组？</h2>
+      <p>朋友圈里的人、路网上的城市、软件里的代码文件，看起来很不一样，却都可以画成一张图。用点表示要研究的对象，用边表示它们之间的联系。</p>
+      <table class="text-table examples">
+        <caption class="visually-hidden">三类网络中点和边的含义</caption>
+        <thead><tr><th scope="col">现实中的系统</th><th scope="col">点</th><th scope="col">边</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">社交网络</th><td>用户</td><td>好友关系</td></tr>
+          <tr><th scope="row">交通网络</th><td>城市</td><td>连接城市的道路</td></tr>
+          <tr><th scope="row">软件系统</th><td>代码文件</td><td>文件之间的依赖</td></tr>
+        </tbody>
+      </table>
+      <p>随着系统规模扩大，人们常把它拆成更易管理的部分。假设要把十个文件交给两个团队分别维护，<strong>怎样分，才能让两个团队之间需要协调的依赖尽可能少？</strong></p>
+      <p>把所有点分成两个非空的组，就得到一个<strong>割</strong>。两端分属不同组的边叫作跨组边。每条边的权重表示把两端分开的代价。让跨组边的权重之和最小的分法，就是<strong>最小割</strong>。</p>
+      <p>图中每条边的权重都是 1，所以只要数跨组边就能比较代价。A 只和 B 相连，单独分出 A 只需切断一条边。可另一个团队仍要维护其余九个文件，这样拆分合适吗？</p>
+    </section>
+    <figure class="scw" id="scw-cut">
+  <figcaption><strong>十个文件，两种分法</strong><span>交互实验</span></figcaption>
+  <p class="w-lead">切换下方两种方案，或点击节点换组。每组至少保留一个点。</p>
+  <div class="cut-lab">
+    <div class="cut-choices" role="group" aria-label="比较两种最优划分">
+      <button type="button" class="cut-choice" data-min aria-pressed="true"><span><b>最小割</b><small>切断的边最少</small></span><span class="cut-value">φ = 1/9</span></button>
+      <button type="button" class="cut-choice" data-best aria-pressed="false"><span><b>均匀最稀疏割</b><small>平均代价最低</small></span><span class="cut-value">φ = 2/25</span></button>
+    </div>
+    <div class="cut-drawing">
+      <div class="w-chart" role="group" aria-label="A 到 J 代表十个文件，点按或用键盘选中节点可将它移到另一组。">
+        <svg aria-hidden="true"><g data-lines></g></svg>
+        <button type="button" class="w-node" data-node="0" style="left:0%;top:50%">A</button>
+        <button type="button" class="w-node" data-node="1" style="left:18%;top:50%">B</button>
+        <button type="button" class="w-node" data-node="2" style="left:32%;top:16%">C</button>
+        <button type="button" class="w-node" data-node="3" style="left:32%;top:84%">D</button>
+        <button type="button" class="w-node" data-node="4" style="left:46%;top:50%">E</button>
+        <button type="button" class="w-node" data-node="5" style="left:64%;top:16%">F</button>
+        <button type="button" class="w-node" data-node="6" style="left:64%;top:84%">G</button>
+        <button type="button" class="w-node" data-node="7" style="left:82%;top:50%">H</button>
+        <button type="button" class="w-node" data-node="8" style="left:100%;top:16%">I</button>
+        <button type="button" class="w-node" data-node="9" style="left:100%;top:84%">J</button>
+      </div>
+      <div class="cut-legend"><span data-side-a>甲组 1 个点</span><span data-side-b>乙组 9 个点</span><span>跨组边</span></div>
+    </div>
+    <div class="cut-readout">
+      <span>跨组边数<b data-edges>1 条</b></span><i>÷</i>
+      <span>跨组点对数<b data-pairs>1 × 9 = 9</b></span><i>=</i>
+      <span>稀疏度 φ<b data-score>1/9 ≈ 0.1111</b></span>
+    </div>
+    <p class="w-status" aria-live="polite" data-status></p>
+    <details>
+      <summary>分母里有哪些点对？</summary>
+      <p class="w-note" data-pair-note></p>
+      <div class="cut-pair-grid" data-pair-list></div>
+    </details>
+    <details>
+      <summary>枚举全部 511 种划分，验证最优值</summary>
+      <p class="w-note">把甲乙两组的名字对调，仍算同一种割。为了避免重复，我们固定 A 在甲组，给其余 9 个点分别选组。去掉乙组为空的情况，共有 2⁹ − 1 = 511 种割。下表按两组的大小分类。点“查看”就能在图上看到这一类中得分最低的分法。</p>
+      <table class="w-tab"><thead><tr><th scope="col">组大小</th><th scope="col">割数</th><th scope="col">最少边数</th><th scope="col">最低分</th><th scope="col">分组</th></tr></thead><tbody data-by-size></tbody></table>
+    </details>
+  </div>
+  <noscript>单独分出 A 只需切断 AB，得分为 1/9。将 A、B、C、D、E 与其余五个点分开，需要切断 CF 和 DG，得分为 2/25。</noscript>
+</figure>
+    <section id="sparsity">
+      <h2><span class="num">02</span>多切一条边，为什么反而更好？</h2>
+      <p>除了数一数切断了多少条边，还可以再问一句，<strong>付出这些代价，一共分开了多少对文件？</strong></p>
+      <p>从甲、乙两组各选一个文件，就得到一对被分开的文件。甲组有 5 个文件，乙组也有 5 个，就有 <span class="keep">5 × 5 = 25</span> 对。即使两个文件之间没有直接依赖，也算一对。</p>
+      <div class="formula" aria-label="稀疏度等于跨组边的权重之和，除以两组的节点数之积">
+        <span>稀疏度 <i>φ</i> =</span>
+        <span class="fraction"><span>跨组边的权重之和</span><span>甲组节点数 × 乙组节点数</span></span>
+      </div>
+      <p>这个比值叫作<strong>稀疏度</strong>，它衡量平均每分开一对节点需要付出多少代价。点击图中的“均匀最稀疏割”，就能看到第二种方案。</p>
+      <table class="text-table comparison">
+        <caption class="visually-hidden">十个节点的两种划分方案</caption>
+        <thead><tr><th scope="col">比较指标</th><th scope="col">单独分出 A</th><th scope="col">两组各 5 个</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">甲、乙组节点数</th><td>1 和 9</td><td>5 和 5</td></tr>
+          <tr><th scope="row">切断的边数</th><td>1</td><td>2</td></tr>
+          <tr><th scope="row">分开的节点对数</th><td>1 × 9 = 9</td><td>5 × 5 = 25</td></tr>
+          <tr><th scope="row">稀疏度</th><td>1/9 ≈ 0.1111</td><td><strong>2/25 = 0.08</strong></td></tr>
+        </tbody>
+      </table>
+      <p>第二种方案只多切了 1 条边，却多分开了 16 对文件。逐一比较这张图的 511 种不同划分后，可以确认 <strong>2/25 是最低分</strong>。寻找稀疏度最低的划分，就是<strong>均匀最稀疏割问题</strong>。</p>
+      <p class="aside"><strong>“均匀”是什么意思？</strong> 每对不同节点被分开时，都给分母贡献 1，这叫作均匀需求。两组各有多少个节点并没有硬性规定。这张图恰好五五分最优，换一张图，单独分出一个点也可能最优。</p>
+    </section>
+  </div>
+  <section id="growth" class="split block">
+    <div>
+      <h2><span class="num">03</span>为什么不能把每种分法都试一遍？</h2>
+      <p>10 个点只有 511 种分法，逐一比较很容易。加到 20 个点，分法已经超过 52 万种。到了 50 个点，分法约有 563 万亿种。</p>
+      <p>每增加一个点，都可以把它放进甲组或乙组，分法的数量也就接近原来的两倍。对于有 <i>n</i> 个点的图，先固定第一个点在甲组，避免把甲乙互换的分法算两遍。剩下的 <i>n</i> − 1 个点各有两种选择，再去掉乙组为空的情况。</p>
+      <div class="equation">不同分法的数量 = <span>2<sup>n − 1</sup> − 1</span></div>
+      <p>面对大型网络，穷举很快就变得不现实。数学家于是尝试放宽分组限制，把离散的选择变成连续的优化问题。</p>
+    </div>
+    <div class="growth-demo">
+      <div class="size-control">
+        <label for="node-count">节点数 <output id="size-text" for="node-count">10</output></label>
+        <input type="range" id="node-count" min="2" max="50" value="10" step="1" aria-describedby="size-note">
+        <div class="range-labels"><span>2</span><span>50</span></div>
+        <p id="size-note">不重复的划分共有 <strong id="cut-count" aria-live="polite">511</strong> 种</p>
+      </div>
+      <table class="text-table growth-table">
+        <caption class="visually-hidden">节点数与不重复划分数量的关系</caption>
+        <thead><tr><th scope="col">节点数</th><th scope="col">不同划分的数量</th><th scope="col">约为</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">5</th><td>15</td><td>15 种</td></tr>
+          <tr><th scope="row">10</th><td>511</td><td>511 种</td></tr>
+          <tr><th scope="row">20</th><td>524,287</td><td>52.4 万种</td></tr>
+          <tr><th scope="row">30</th><td>536,870,911</td><td>5.37 亿种</td></tr>
+          <tr><th scope="row">50</th><td>562,949,953,421,311</td><td>563 万亿种</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="block" id="gap">
+    <h2><span class="num">04</span>理想分数能用真实分组实现吗？</h2>
+    <p>在真实分组中，<strong>每个顶点的标签只能是 0 或 1</strong>。上一节提到要放宽的，就是这条限制。</p>
+    <div class="split">
+      <div>
+        <h3>1. 放宽之前，每个点必须选一组</h3>
+        <p>假设把一张图分成甲、乙两组。甲组的顶点标为 0，乙组的顶点标为 1。用 <i>x</i><sub>i</sub> 和 <i>x</i><sub>j</sub> 表示两个顶点的标签，它们之间的距离平方只有两种可能。</p>
+        <div class="formula" aria-label="两点的距离平方等于两个标签之差的平方"><span><i>d</i><sub>ij</sub> = (<i>x</i><sub>i</sub> − <i>x</i><sub>j</sub>)²</span></div>
+        <table class="text-table">
+          <thead><tr><th scope="col">两个顶点的关系</th><th scope="col">距离平方</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">属于同一组</th><td>0</td></tr>
+            <tr><th scope="row">属于不同组</th><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>2. 放宽之后，用向量表示每个点</h3>
+        <p>现在允许每个顶点用多维空间中的一个向量表示。用 <i>v</i><sub>i</sub> 和 <i>v</i><sub>j</sub> 表示两个顶点的向量，它们之间的距离平方可以这样计算。</p>
+        <div class="formula" aria-label="两点的距离平方等于两个向量之差的长度的平方"><span><i>d</i><sub>ij</sub> = ‖<i>v</i><sub>i</sub> − <i>v</i><sub>j</sub>‖²</span></div>
+        <p>这时，距离平方除了 0 和 1，还可以取 0.3、0.8、1.2 等数值。手稿还要求任意三个顶点的距离平方满足三角不等式。</p>
+        <p>这种放宽限制的方法叫作<strong>半正定松弛</strong>（SDP Relaxation）。</p>
+      </div>
+    </div>
+    <div class="motivation">
+      <h3>3. 为什么要放宽这个限制？</h3>
+      <p>随着顶点增多，分组方案的数量呈指数增长，逐一比较会变得越来越困难。通过半正定松弛，我们可以把问题转化为凸优化问题来求解。</p>
+      <p>原来每一种真实分组都能用向量表示。放宽限制后，又多了许多可选的方案，所以最低分只会降低或保持不变。我们把放宽限制后得到的最低分称为<strong>理想分数</strong>。</p>
+      <p><strong>如果两个最低分相等，就有真实分组能达到理想分数。如果理想分数更低，任何真实分组都无法达到它。</strong></p>
+      <p>当理想分数大于 0 时，用真实分组的最低分除以理想分数，得到的比值叫作<strong>整数性间隙</strong>。这就引出了手稿研究的核心问题。</p>
+      <p class="question">在最坏情况下，真实分组的最低分是理想分数的多少倍？随着图的规模增大，这个倍数能增长得多快？</p>
+    </div>
+  </section>
+  <!-- 从这里开始是补充的工程应用与项目设计。 -->
+  <div id="course-parts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:1em 2em;padding:1.35em 0 1.5em;border-top:1px solid var(--rule);border-bottom:2px solid var(--ink);line-height:1.55">
+    <a href="#background" style="text-decoration:none"><small style="display:block;color:var(--sub);margin-bottom:.22em">第一部分　01–04</small><strong>均匀最稀疏割与整数性间隙 ↑</strong></a>
+    <nav aria-label="软件工程与应用设计" style="display:contents">
+      <a href="#software" style="text-decoration:none"><small style="display:block;color:var(--sub);margin-bottom:.22em">第二部分　05–07</small><strong>从代码依赖到模块边界 ↓</strong></a>
+      <a href="#cutscope-design" style="text-decoration:none"><small style="display:block;color:var(--sub);margin-bottom:.22em">第三部分　08–09</small><strong>CutScope 的设计与验证 ↓</strong></a>
+    </nav>
+  </div>
+  <section id="software" aria-labelledby="software-title" style="padding:clamp(28px,4vw,54px) 0">
+    <header style="margin-bottom:1.8em">
+      <div style="color:var(--teal);font-size:.9em;font-weight:700;letter-spacing:.12em">第二部分</div>
+      <h2 id="software-title" style="display:block;font:800 clamp(28px,3.45vw,48px)/1.35 var(--serif);margin:.16em 0 .4em">从代码依赖到模块边界</h2>
+    </header>
+    <div class="split">
+      <div>
+        <h3 style="margin-bottom:.8em"><span class="num">05</span>　从软件工程中的一个实际问题说起</h3>
+        <p>假设你正在开发一个电商系统，最初系统的功能比较简单，只有少量代码文件。</p>
+        <p>随着项目不断发展，系统逐渐增加了用户管理、商品管理、订单处理、支付、物流等功能，代码文件也从最初的几十个增长到了几百个，甚至几千个。</p>
+        <p>这些文件之间存在大量的相互依赖。</p>
+        <ul style="padding-left:1.35em;margin:.6em 0 1em">
+          <li>订单模块需要获取用户信息。</li>
+          <li>支付模块需要读取订单信息。</li>
+          <li>物流模块需要获取订单中的收货地址。</li>
+          <li>商品模块需要调用库存管理功能。</li>
+        </ul>
+        <p>随着依赖关系越来越复杂，开发人员修改一个文件，就可能影响其他多个文件，系统的维护成本也会随之增加。</p>
+        <p>这时，开发团队就会考虑对现有系统进行重构，将庞大的系统拆分成若干相对独立的模块。但随之而来的是一个问题。</p>
+        <p class="aside"><strong>面对成百上千个相互依赖的代码文件，我们应该如何划分模块，才能尽可能减少模块之间的依赖关系？</strong></p>
+        <p>这就是本次课程设计的应用出发点。</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:.8em"><span class="num">06</span>　<span class="keep">软件模块划分为什么</span><span class="keep">可以转化为图论问题？</span></h3>
+        <p>在软件工程中，有一个非常重要的设计思想，叫作<strong>高内聚、低耦合</strong>。</p>
+        <ul style="padding-left:1.35em;margin:.65em 0 1em">
+          <li><strong>高内聚</strong>意味着同一个模块内部的功能应当紧密相关。</li>
+          <li style="margin-top:.4em"><strong>低耦合</strong>意味着不同模块之间应当尽可能减少不必要的依赖。</li>
+        </ul>
+        <p>我们可以发现，软件系统中的依赖关系天然具有图的结构。把每个代码文件画成一个点，如果一个文件导入了另一个文件，就在这两个点之间连一条边。</p>
+        <table class="text-table">
+          <caption class="visually-hidden">图论与软件工程之间的对应关系</caption>
+          <thead><tr><th scope="col">图论中的数学概念</th><th scope="col">软件工程中的实际含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">顶点</th><td>代码文件</td></tr>
+            <tr><th scope="row">边</th><td>文件之间的依赖关系</td></tr>
+            <tr><th scope="row">边权</th><td>文件之间的依赖代价</td></tr>
+            <tr><th scope="row">顶点集合</th><td>一组代码文件</td></tr>
+            <tr><th scope="row">图的划分</th><td>软件模块的拆分</td></tr>
+            <tr><th scope="row">跨组边</th><td>跨模块依赖</td></tr>
+            <tr><th scope="row">割的代价</th><td>模块之间的依赖代价之和</td></tr>
+            <tr><th scope="row">稀疏度</th><td>评价模块划分方案的指标</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="boundary-choice" class="split" style="margin-top:2em;padding-top:1.8em;border-top:1px solid var(--rule)">
+      <div>
+        <h3 style="margin-bottom:.75em">用五个 Python 文件看一次模块拆分</h3>
+        <p>假设有五个 Python 文件，分别负责下单、订单处理、计价、优惠计算和优惠规则。它们之间存在以下导入关系。</p>
+        <div style="padding:.85em 1.2em;background:var(--soft);margin:1em 0;line-height:1.7;font-size:.94em">
+          <div><code>A.py</code> 导入 <code>B.py</code></div>
+          <div><code>A.py</code> 导入 <code>C.py</code></div>
+          <div><code>B.py</code> 导入 <code>C.py</code></div>
+          <div><code>C.py</code> 导入 <code>D.py</code></div>
+          <div><code>D.py</code> 导入 <code>E.py</code></div>
+        </div>
+        <p>如果现在需要将这个系统拆分成两个模块，一种值得考虑的方案就是将 A、B、C 放在一个模块中，将 D、E 放在另一个模块中。</p>
+        <p>点击图中的“一起拆出优惠和规则”。此时只有 C 和 D 之间的依赖跨越了模块边界。计价文件 C 需要向优惠文件 D 查询优惠金额，至于 D 如何读取规则 E，就由优惠模块自己负责。</p>
+        <p><strong>至此，一个软件工程问题就可以转化为一个数学上的图划分问题。</strong>这就是均匀最稀疏割与软件工程之间最直接的联系。</p>
+      </div>
+      <figure id="shop-cut" class="scw" style="margin:0;align-self:center">
+        <figcaption><strong>电商示例　优惠计算应该放在哪一组？</strong></figcaption>
+        <p class="w-note" style="margin:.4em 0 1em">切换方案，观察橙色虚线落在哪两个文件之间。</p>
+        <div class="cut-lab">
+          <div class="cut-choices" role="group" aria-label="比较优惠模块的两种拆分方案">
+            <button class="cut-choice" type="button" data-shop="rules" aria-pressed="true"><span><b>只拆出规则</b><small>4 个文件和 1 个文件</small></span><span class="cut-value">1/4</span></button>
+            <button class="cut-choice" type="button" data-shop="discount" aria-pressed="false"><span><b>一起拆出优惠和规则</b><small>3 个文件和 2 个文件</small></span><span class="cut-value">1/6</span></button>
+          </div>
+          <div class="cut-drawing" style="padding:1em .55em">
+            <svg viewBox="0 0 560 185" style="width:100%;max-height:215px;display:block" role="img" aria-labelledby="shop-title shop-desc">
+              <title id="shop-title">下单、订单、计价、优惠和规则五个文件之间的依赖</title>
+              <desc id="shop-desc">A 导入 B 和 C，B 导入 C，C 导入 D，D 导入 E。当前跨组依赖是 D 导入 E。</desc>
+              <path d="M64 40V145L208 92.5Z" fill="none" stroke="#809995" stroke-width="2.5" stroke-linejoin="round"/>
+              <path id="shop-cd" d="M208 92.5H352" stroke="#809995" stroke-width="2.5"/>
+              <path id="shop-de" d="M352 92.5H496" stroke="#a94026" stroke-width="3.5" stroke-dasharray="7 4"/>
+              <g font-size="21" text-anchor="middle" font-weight="600">
+                <g fill="#006e68">
+                  <rect x="10" y="14" width="108" height="52" rx="10"/>
+                  <rect x="10" y="119" width="108" height="52" rx="10"/>
+                  <rect x="154" y="66.5" width="108" height="52" rx="10"/>
+                  <rect id="shop-d-box" x="298" y="66.5" width="108" height="52" rx="10" stroke="#006e68" stroke-width="2"/>
+                </g>
+                <rect x="442" y="66.5" width="108" height="52" rx="10" fill="#f1f6fc" stroke="#426584" stroke-width="2"/>
+                <g fill="white"><text x="64" y="47">A 下单</text><text x="64" y="152">B 订单</text><text x="208" y="100">C 计价</text><text id="shop-d-label" x="352" y="100">D 优惠</text></g>
+                <text x="496" y="100" fill="#233f5a">E 规则</text>
+              </g>
+            </svg>
+            <div class="cut-legend"><span>原模块</span><span>新模块</span><span>跨模块依赖</span></div>
+          </div>
+          <div aria-live="polite" aria-atomic="true" style="text-align:center;padding:1em">
+            <strong id="shop-count" style="color:var(--teal);font-size:1.09em">1 ÷ (4 × 1) = 1/4</strong>
+            <p id="shop-status" class="w-note" style="margin-top:.45em">D 导入 E。优惠计算需要跨模块读取规则。</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+    <div id="why-sparsity" style="margin-top:2em;padding-top:1.8em;border-top:1px solid var(--rule)">
+      <h3 style="margin-bottom:1em"><span class="num">07</span>　<span class="keep">为什么选择均匀最稀疏割</span><span class="keep">来划分软件模块？</span></h3>
+      <div class="split">
+        <div>
+          <p>前面我们已经知道，软件模块划分希望尽可能减少跨模块依赖。那么，<strong>直接寻找跨模块依赖最少的划分方案是否就足够了？</strong></p>
+          <p>我们可以结合<a href="#sparsity">第一部分的十节点交互示例</a>来理解。假设现在有一个包含 10 个代码文件的软件项目，需要将其拆分成两个模块。</p>
+          <table class="text-table comparison">
+            <caption class="visually-hidden">十个文件的两种模块拆分方案</caption>
+            <thead><tr><th scope="col">比较指标</th><th scope="col">方案一</th><th scope="col">方案二</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">模块一的文件数量</th><td>1</td><td>5</td></tr>
+              <tr><th scope="row">模块二的文件数量</th><td>9</td><td>5</td></tr>
+              <tr><th scope="row">跨模块依赖数量</th><td>1</td><td>2</td></tr>
+              <tr><th scope="row">分开的文件对数</th><td>9</td><td>25</td></tr>
+              <tr><th scope="row">稀疏度</th><td>0.1111</td><td><strong>0.08</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p><strong>方案一</strong>将一个依赖关系很少的工具文件单独拆分出去。虽然只存在一条跨模块依赖，但仍然有九个文件集中在同一个模块中。如果开发团队希望将项目拆分成两个可以分别维护的部分，那么这种划分可能帮助有限。</p>
+          <p><strong>方案二</strong>将十个文件拆分成两个各包含五个文件的模块。虽然多产生了一条跨模块依赖，但是两个模块之间总共分开了 25 对文件，平均每分开一对文件所付出的依赖代价更低。</p>
+          <p>这正是均匀最稀疏割适合应用到这一场景的原因。</p>
+        </div>
+      </div>
+      <div class="split" style="margin-top:1.4em;align-items:center">
+        <div>
+          <p>将原来的数学公式代入软件工程场景，就可以得到下面的评价指标。</p>
+          <div class="formula" style="flex-wrap:wrap;font-size:clamp(.9rem,1.33vw,1.1rem)" aria-label="模块划分稀疏度等于跨模块依赖权重之和除以两个模块的文件数量之积">
+            <span>模块划分稀疏度 =</span>
+            <span class="fraction"><span>跨模块依赖的权重之和</span><span>模块一的文件数 × 模块二的文件数</span></span>
+          </div>
+        </div>
+        <div>
+          <ul style="padding-left:1.35em;margin:.6em 0 1em">
+            <li><strong>分子</strong>反映本次模块拆分需要承担的依赖代价。</li>
+            <li><strong>分母</strong>反映本次模块拆分分开了多少对文件。</li>
+            <li><strong>最终得分</strong>反映平均每分开一对文件所承担的依赖代价。</li>
+          </ul>
+          <p>得分越低，说明在这一数学模型下，划分方案越理想。</p>
+        </div>
+      </div>
+      <p class="aside" style="margin-top:1.5em">需要注意，均匀最稀疏割允许两个模块的规模不同，也无法单凭静态依赖关系保证业务上的高内聚。因此，它适合为开发人员提供候选划分方案，最终的重构决策仍需要结合实际业务进行判断。</p>
+    </div>
+  </section>
+  <section class="block" id="cutscope-design" aria-labelledby="cutscope-title">
+    <header style="margin-bottom:1.8em">
+      <div style="color:var(--teal);font-size:.9em;font-weight:700;letter-spacing:.12em">第三部分</div>
+      <h2 id="cutscope-title" style="display:block;font:800 clamp(28px,3.45vw,48px)/1.35 var(--serif);margin:.16em 0 .4em">CutScope 的设计与验证</h2>
+      <p style="font-size:1.09em;color:var(--sub)">CutScope 是一款在本机运行的网页应用。选定一个 Python 项目后，开发者就能查看建议分组、检查跨模块的导入语句，并核实推荐得分是否最优。</p>
+    </header>
+    <div class="split">
+      <div>
+        <h3 style="margin-bottom:.75em"><span class="num">08</span>　为什么推荐分组还要给出下界？</h3>
+        <p>假设某张依赖图的理想分数是 0.10，团队调整了很多次文件分组，最好的结果仍是 0.15。继续调整，能不能降到 0.10？</p>
+        <p>可能还有更好的分组没找到，也可能没有任何真实分组能达到 0.10。只有证明 0.15 已经是所有真实分组中的最低分，才能说这张图的整数性间隙是 <strong class="keep">0.15 ÷ 0.10 = 1.5</strong>。</p>
+        <p>这就是手稿里的数学问题对界面设计的影响。CutScope 会把<strong>实际方案的得分</strong>和<strong>能够证明的下界</strong>分开展示。前者告诉我们已经做到了什么，后者告诉我们再怎么调整也不可能低于多少。</p>
+        <p class="aside">如果 0.10 只是程序能证明的下界，0.15 是当前方案的得分，就只能说分数最多还能降低 0.05。此时 1.5 是整数性间隙的上界。</p>
+        <p>工作台把依赖图和文件列表放在一起。假如维护者想把优惠计算和规则放进同一组，只需在列表里移动文件，就能看到哪些连线变成了跨组边、得分变了多少，还能点开对应的导入语句。</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:.75em">从源码到推荐，工作台做了哪些事？</h3>
+        <table class="text-table" style="table-layout:fixed">
+          <caption class="visually-hidden">CutScope 的设计目标和实现方法</caption>
+          <colgroup><col style="width:26%"><col></colgroup>
+          <thead><tr><th scope="col">设计目标</th><th scope="col">工作台的实现</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">确定分析范围</th><td>选择本地文件夹或公开的 GitHub 仓库，指定项目内目录。可固定到某次提交，方便复核。</td></tr>
+            <tr><th scope="row">建立依赖图</th><td>用 Python 抽象语法树（AST）读取导入语句，无须运行项目代码。同一方向重复导入计 1，双向导入计 2，行号全部保留。</td></tr>
+            <tr><th scope="row">寻找分组</th><td>图不连通时，按完整的连通分量分组可得零分。连通图有 2 至 18 个文件时穷举，超过 18 个时用多起点广度优先搜索（BFS）寻找候选方案。</td></tr>
+            <tr><th scope="row">比较方案</th><td>在“模块分组”中移动文件，依赖图和得分同步更新。小图还能比较两组文件数最多相差 1 的均衡方案。</td></tr>
+            <tr><th scope="row">核查依赖</th><td>勾选“仅跨组”，从“依赖明细”查看哪个文件在哪一行导入了另一个文件。</td></tr>
+            <tr><th scope="row">验证最优性</th><td>对 2 至 200 个节点的连通图，用最短路径推导下界，和真实分组的得分一起显示在“最优性验证”中。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="repository-example" style="margin-top:2.2em;padding-top:2em;border-top:1px solid var(--rule)">
+      <h3 style="margin-bottom:.95em"><span class="num">09</span>　怎样核对 CutScope 给出的推荐？</h3>
+      <div class="split">
+        <div>
+          <p>打开 CutScope，默认看到 <strong>dpranke/pyjson5</strong>。演示版本 <code>v0.9.28</code> 的 <code>json5</code> 目录有 8 个 Python 文件，去重后有 8 条有向依赖。</p>
+          <p>程序比较了全部 127 种划分。得分最低的方案恰好把命令行工具相关的 4 个文件和解析库相关的 4 个文件分开。勾选“仅跨组”，可以看到两条跨组依赖都来自 <a href="https://github.com/dpranke/pyjson5/blob/1b6c1e129e8281b2a703c77b31f89a0cf470f39e/json5/tool.py#L32-L34" target="_blank" rel="noopener">tool.py 第 32、34 行</a>。</p>
+          <figure style="margin:1.1em 0;padding:.9em 1.1em;background:var(--soft);border-left:3px solid var(--teal)">
+            <figcaption style="color:var(--sub);font-size:.86em;margin-bottom:.28em">tool.py 中的两处跨组导入</figcaption>
+            <code style="font-size:clamp(13px,1.07vw,16px);overflow-wrap:anywhere"><strong style="color:var(--teal)">from</strong> . <strong style="color:var(--teal)">import</strong> lib<br><strong style="color:var(--teal)">from</strong> .version <strong style="color:var(--teal)">import</strong> __version__</code>
+          </figure>
+          <p>如果让两个团队分别维护命令行工具和解析库，就要先确认工具如何调用解析接口，以及怎样获取库的版本号。</p>
+        </div>
+        <div>
+          <p><strong>如果只追求跨组依赖最少呢？</strong> 在“方案对比”里单独分出 <code>__main__.py</code>，只需切断一条边。为什么程序仍推荐两组各 4 个文件？</p>
+          <table class="text-table comparison">
+            <caption class="visually-hidden">pyjson5 的最小割与均匀最稀疏割</caption>
+            <thead><tr><th scope="col">比较指标</th><th scope="col">最小割</th><th scope="col">推荐方案</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">两组文件数</th><td>1 和 7</td><td>4 和 4</td></tr>
+              <tr><th scope="row">跨组边权</th><td>1</td><td>2</td></tr>
+              <tr><th scope="row">跨组文件对数</th><td>7</td><td>16</td></tr>
+              <tr><th scope="row">稀疏度</th><td>1/7 ≈ 0.1429</td><td><strong>2/16 = 0.1250</strong></td></tr>
+            </tbody>
+          </table>
+          <p>推荐方案多切断一条边，却多分开了 9 对文件。平均每分开一对文件，付出的代价反而更低。即使不要求两组一样大，这张图的最优划分也是 4 比 4。</p>
+        </div>
+      </div>
+      <div style="margin-top:1.9em">
+        <h3 style="margin-bottom:.65em">真实最优值是 1/8，松弛后还能更低吗？</h3>
+        <p>点击“恢复推荐”，再打开“最优性验证”。穷举已确定所有真实分组中的最低分为 1/8。要判断向量能否取得更低的分数，还要看松弛最优值 GL。</p>
+        <p>8 个文件一共有 28 对。程序为每一对文件选一条无向最短路，再把经过每条边的路径数除以边权。最大的比值是 12，出现在 <code>tool.py</code> 与 <code>lib.py</code> 之间。由此可以证明 GL 至少为 1/12。</p>
+        <div class="equation" aria-label="路径下界十二分之一，小于等于松弛最优值，小于等于真实最优值，真实最优值为八分之一">
+          <span style="font-size:clamp(1rem,2vw,1.35rem)">1/12 ≤ GL ≤ OPT = 1/8</span>
+        </div>
+        <p>目前只能确定<strong>整数性间隙在 1 和 1.5 之间</strong>，还不能判断它是否严格大于 1。对照<a href="math-guide.html#gap" target="_blank" rel="noopener">五节点实验</a>，那张图的两个最优值都能精确求出，间隙是 10/9。</p>
+        <div class="scw">
+        <details>
+          <summary style="margin-bottom:.5em">为什么路径能给出 1/12 这个下界？</summary>
+          <p>沿一条路径反复使用三角不等式，两端的平方距离至多等于沿途各边平方距离之和。把 28 对文件的不等式相加，每条边的平方距离就按经过它的路径数重复出现。这里每条边的路径数都不超过其边权的 12 倍，因此分母最多是分子的 12 倍，得分至少为 1/12。</p>
+        </details>
+        <details>
+          <summary style="margin-bottom:.5em">怎样在工作台复现这次分析？</summary>
+          <p>运行 <code>START-WINDOWS.bat</code> 并保留服务窗口。工作台优先分析本地 pyjson5。若缺少本地仓库，会使用同一版本的离线快照。若已切换项目，点“新建分析”中的“载入默认项目”。</p>
+          <p>在“依赖明细”中查看两处导入，打开“方案对比”，依次查看最小割和推荐方案，再打开“最优性验证”。手动导入时请选择外层的 <code>pyjson5</code> 仓库，项目内目录为 <code>json5</code>。</p>
+        </details>
+        </div>
+      </div>
+      <p class="aside" style="margin-top:1.7em"><strong>回到拆分前的那个问题。</strong> 开发者最终需要一份可以检查的文件清单。CutScope 用稀疏度比较候选边界，用源码行说明每条跨组依赖，再用上下界说明推荐有多可靠。团队据此评估接口能否稳定、职责是否清晰，再决定要不要拆分。</p>
+    </div>
+  </section>
+  <script>
+  (() => {
+    const example = document.getElementById('shop-cut');
+    const choices = example.querySelectorAll('[data-shop]');
+    function selectScheme(choice) {
+      const together = choice.dataset.shop === 'discount';
+      for (const button of choices) button.setAttribute('aria-pressed', String(button === choice));
+      for (const edge of ['cd','de']) {
+        const crossing = (edge === 'cd') === together;
+        const line = example.querySelector('#shop-' + edge);
+        line.setAttribute('stroke', crossing ? '#a94026' : '#809995');
+        line.setAttribute('stroke-width', crossing ? '3.5' : '2.5');
+        line.setAttribute('stroke-dasharray', crossing ? '7 4' : 'none');
+      }
+      const fileD = example.querySelector('#shop-d-box');
+      fileD.setAttribute('fill', together ? '#f1f6fc' : '#006e68');
+      fileD.setAttribute('stroke', together ? '#426584' : '#006e68');
+      example.querySelector('#shop-d-label').setAttribute('fill', together ? '#233f5a' : 'white');
+      example.querySelector('#shop-desc').textContent = 'A 导入 B 和 C，B 导入 C，C 导入 D，D 导入 E。当前跨组依赖是' + (together ? ' C 导入 D。' : ' D 导入 E。');
+      example.querySelector('#shop-count').textContent = together ? '1 ÷ (3 × 2) = 1/6' : '1 ÷ (4 × 1) = 1/4';
+      example.querySelector('#shop-status').textContent = together
+        ? 'C 导入 D。计价模块只需查询优惠金额，D 和 E 在同一组内协作。'
+        : 'D 导入 E。优惠计算需要跨模块读取规则。';
+    }
+    for (const button of choices) button.addEventListener('click', () => selectScheme(button));
+  })();
+  </script>
+  <!-- 工程应用与项目设计结束 -->
+  <footer>
+    <div><strong>所选手稿</strong><a href="https://github.com/openai/math/tree/main/preprints/Near-square-root-logarithmic-integrality-gaps-for-uniform-sparsest-cut-September-24-2026" target="_blank" rel="noopener" lang="en">Near-square-root logarithmic integrality gaps for uniform sparsest cut ↗</a></div>
+    <a class="up" href="#top">回到页首 ↑</a>
+  </footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = (parent, tag, attrs, label) => {
+    const el = document.createElementNS(ns,tag);
+    for (const [key,val] of Object.entries(attrs)) el.setAttribute(key,String(val));
+    if (label !== undefined) el.textContent = label;
+    parent.append(el);
+    return el;
+  };
+  const gcd = (a,b) => b ? gcd(b,a%b) : a;
+  const fraction = (a,b) => { const g = gcd(a,b); return b/g===1 ? String(a/g) : (a/g)+'/'+(b/g); };
+  const put = (root,key,val) => {root.querySelector('[data-'+key+']').textContent=val;};
+  const belongs = (mask,i) => Boolean(mask & (1<<i));
+  // 这张图的所有边权都是 1。
+  function cutExplorer(root,edges) {
+    const buttons=[...root.querySelectorAll('[data-node]')];
+    const labels=buttons.map(btn=>btn.firstChild.textContent.trim());
+    const n=buttons.length, full=(1<<n)-1;
+    const pairList=root.querySelector('[data-pair-list]');
+    const group=root.querySelector('[data-lines]');
+    const lines=edges.map(([i,j])=>svg(group,'line',{
+      x1:buttons[i].style.left,y1:buttons[i].style.top,
+      x2:buttons[j].style.left,y2:buttons[j].style.top
+    }));
+    function measure(mask) {
+      const size=buttons.filter((_,i)=>belongs(mask,i)).length;
+      const cross=edges.filter(([i,j])=>belongs(mask,i)!==belongs(mask,j)).length;
+      return {mask,size,cross,demand:size*(n-size)};
+    }
+    // 枚举时固定顶点 A 的组别，避免把两组互换后的同一个割重复计算。
+    const cuts=[];
+    for(let m=1;m<full;m+=2) cuts.push(measure(m));
+    const least=cuts.reduce((a,b)=>a.cross<=b.cross?a:b);
+    const better=(a,b)=>{
+      const delta=a.cross*b.demand-b.cross*a.demand;
+      return delta<0||(delta===0&&a.cross<=b.cross)?a:b;
+    };
+    const best=cuts.reduce(better);
+    const sameCut=(a,b)=>a===b||a===(full^b);
+    const bestBtn=root.querySelector('[data-best]');
+    const minBtn=root.querySelector('[data-min]');
+    let mask=least.mask;
+    function showPairs(m) {
+      pairList.replaceChildren();
+      const cols=Math.max(m.size,n-m.size);
+      pairList.style.setProperty('--pair-columns',cols);
+      pairList.style.setProperty('--small-columns',cols===9?3:cols===8?4:cols);
+      const rowSide=m.size<=n-m.size;
+      labels.forEach((a,i)=>{
+        if(belongs(mask,i)!==rowSide)return;
+        labels.forEach((b,j)=>{
+          if(belongs(mask,j)===rowSide)return;
+          const linked=edges.some(([u,v])=>(u===i&&v===j)||(u===j&&v===i));
+          const item=document.createElement('span');
+          item.classList.toggle('linked',linked);
+          item.textContent=a+(linked?'—':' · ')+b;
+          item.title=linked?'有边，计入分子和分母':'无边，只计入分母';
+          item.setAttribute('aria-label',a+' 和 '+b+'，'+item.title);
+          pairList.append(item);
+        });
+      });
+      put(root,'pair-note','从甲、乙两组各选一个点，共有 '+m.demand+' 对。橙色标出的 '+m.cross+' 对有边，分子和分母都要算。其余 '+(m.demand-m.cross)+' 对没有边，只计入分母。');
+    }
+    function paint(next) {
+      if(!next||next===full){
+        put(root,'status','移动后这一组将为空。请先把另一个点移到这一组。');
+        return;
+      }
+      mask=next;
+      const m=measure(mask);
+      const score=fraction(m.cross,m.demand);
+      const optimal=m.cross*best.demand===best.cross*m.demand;
+      put(root,'edges',m.cross+' 条');
+      put(root,'pairs',m.size+' × '+(n-m.size)+' = '+m.demand);
+      const decimal=(m.cross/m.demand).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+      put(root,'score',score+(m.cross%m.demand?((10000*m.cross)%m.demand?' ≈ ':' = ')+decimal:''));
+      put(root,'side-a','甲组 '+m.size+' 个点');
+      put(root,'side-b','乙组 '+(n-m.size)+' 个点');
+      minBtn.setAttribute('aria-pressed',String(sameCut(mask,least.mask)));
+      bestBtn.setAttribute('aria-pressed',String(optimal));
+      const message=sameCut(mask,least.mask)
+        ?'A 与其余 9 个点分开，但只有 A 和 B 相连，所以只切断 1 条边。'
+        :optimal?'切断 C—F 和 D—G。比单独分出 A 多切 1 条边，却多分开 16 对点。'
+        :'当前分开 '+m.demand+' 对点，切断 '+m.cross+' 条边。试试能否把稀疏度降到 '+fraction(best.cross,best.demand)+'。';
+      put(root,'status',message);
+      showPairs(m);
+      buttons.forEach((btn,i)=>{
+        const inside=belongs(mask,i),side=inside?'甲':'乙',target=mask^(1<<i);
+        const locked=target===0||target===full;
+        btn.dataset.side=inside?'a':'b';
+        btn.setAttribute('aria-pressed',String(inside));
+        btn.setAttribute('aria-disabled',String(locked));
+        btn.setAttribute('aria-label',labels[i]+' 位于'+side+'组，'+(locked?'该组至少保留一个节点':'点击移入'+(inside?'乙':'甲')+'组'));
+      });
+      edges.forEach(([i,j],e)=>lines[e].setAttribute('class',belongs(mask,i)!==belongs(mask,j)?'w-edge cross':'w-edge'));
+    }
+    buttons.forEach((btn,i)=>btn.addEventListener('click',()=>paint(mask^(1<<i))));
+    bestBtn.addEventListener('click',()=>paint(best.size>n/2?full^best.mask:best.mask));
+    minBtn.addEventListener('click',()=>paint(least.mask));
+    const body=root.querySelector('[data-by-size]');
+    for(let size=1;size<=n/2;size++){
+      const subset=cuts.filter(m=>Math.min(m.size,n-m.size)===size);
+      const winner=subset.reduce(better);
+      const row=body.insertRow();
+      if(winner.cross*best.demand===best.cross*winner.demand)row.className='optimal';
+      for(const text of [size+' + '+(n-size),subset.length,winner.cross,fraction(winner.cross,winner.demand)]){
+        row.insertCell().textContent=text;
+      }
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='w-try';btn.textContent='查看';
+      btn.setAttribute('aria-label','查看 '+size+' 和 '+(n-size)+' 个点的最优分组');
+      btn.addEventListener('click',()=>{
+        paint(winner.mask);
+        const topbar=document.querySelector('.topbar').getBoundingClientRect().bottom;
+        const bounds=root.querySelector('.w-chart').getBoundingClientRect();
+        if(bounds.top<Math.max(topbar,root.getBoundingClientRect().top)){
+          root.scrollTop=0;
+          if(root.getBoundingClientRect().top<topbar) root.scrollIntoView({block:'start'});
+        }
+      });
+      row.insertCell().append(btn);
+    }
+    for(const [btn,m] of [[minBtn,least],[bestBtn,best]]){
+      btn.querySelector('.cut-value').textContent='φ = '+m.cross+'/'+m.demand;
+    }
+    paint(mask);
+  }
+  cutExplorer(document.querySelector('#scw-cut'),[
+    [0,1],[1,2],[1,3],[1,4],[2,4],[3,4],
+    [2,5],[3,6],
+    [5,6],[5,7],[6,7],[5,8],[6,9],[7,8],[7,9],[8,9]
+  ]);
+
+  const count=document.querySelector('#node-count');
+  const numberFormat=new Intl.NumberFormat('zh-CN');
+  const sizes=[...document.querySelectorAll('.growth-table tbody tr')];
+  function updateCount(){
+    const n=count.valueAsNumber;
+    document.querySelector('#size-text').textContent=n;
+    const choices=numberFormat.format(2**(n-1)-1);
+    document.querySelector('#cut-count').textContent=choices;
+    count.setAttribute('aria-valuetext',n+' 个节点，共 '+choices+' 种分法');
+    sizes.forEach(row=>row.classList.toggle('picked',Number(row.cells[0].textContent)===n));
+  }
+  count.addEventListener('input',updateCount);
+  updateCount();
+
+  const links=[...document.querySelectorAll('nav a')];
+  const stops=links.map(a=>document.querySelector(a.hash));
+  function locateSection(){
+    const end=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+    let selected=end?links.length-1:0;
+    if(!end)stops.forEach((s,i)=>{if(s.getBoundingClientRect().top<=window.innerHeight*.34)selected=i;});
+    links.forEach((a,i)=>{
+      if(i===selected)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll',locateSection,{passive:true});
+  addEventListener('resize',locateSection);
+  locateSection();
+})();
+</script>
+</body>
+</html>
